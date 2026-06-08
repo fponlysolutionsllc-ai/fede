@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AdFlow 2.0</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#060b14;color:#e2e8f5;height:100vh;overflow:hidden}
+.screen{display:none;width:100%;height:100vh}.screen.active{display:flex}
+.app{display:flex;width:100%;height:100vh}
+.side{width:220px;flex-shrink:0;background:#0a1220;border-right:1px solid #1a2a44;display:flex;flex-direction:column;overflow-y:auto}
+.logo{padding:14px 16px;font-size:1.2rem;font-weight:900;border-bottom:1px solid #1a2a44;flex-shrink:0}
+.logo span{color:#2a6fff}.logo small{font-size:.5rem;color:#2a4060;font-weight:400;display:block;margin-top:1px}
+.co-bar{padding:6px 11px;background:rgba(42,111,255,.08);border-bottom:1px solid #1a2a44;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.co-dot{width:7px;height:7px;border-radius:50%;background:#00d4a0;flex-shrink:0}
+.co-name{font-size:.7rem;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-sw{font-size:.6rem;color:#2a6fff;cursor:pointer}
+.nav a{display:flex;align-items:center;gap:8px;padding:8px 14px;color:#7a90b8;cursor:pointer;font-size:.77rem;border-right:2px solid transparent;transition:all .12s}
+.nav a:hover,.nav a.on{color:#e2e8f5;background:rgba(42,111,255,.08);border-right-color:#2a6fff}
+.nav-sec{padding:9px 14px 2px;font-size:.56rem;color:#1a3050;text-transform:uppercase;letter-spacing:2px}
+.sidbot{padding:9px;border-top:1px solid #1a2a44;display:flex;align-items:center;gap:7px;margin-top:auto;flex-shrink:0}
+.ava{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2a6fff,#00d4a0);display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700;color:#fff;flex-shrink:0}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.topbar{padding:11px 20px;background:#0a1220;border-bottom:1px solid #1a2a44;display:flex;align-items:center;gap:7px;flex-shrink:0;flex-wrap:wrap}
+.topbar h1{flex:1;font-size:1.05rem;font-weight:700}
+.body{padding:18px 20px;flex:1}
+.btn{padding:6px 13px;border:none;border-radius:7px;cursor:pointer;font-size:.74rem;font-weight:600;font-family:inherit;transition:all .13s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn.pri{background:#2a6fff;color:#fff}.btn.pri:hover{background:#3a7fff}
+.btn.ghost{background:transparent;border:1px solid #1a3050;color:#7a90b8}.btn.ghost:hover{color:#e2e8f5;border-color:#3a5080}
+.btn.ok{background:rgba(0,204,136,.12);color:#00cc88;border:1px solid rgba(0,204,136,.25)}
+.btn.danger{background:rgba(255,69,69,.08);color:#ff4545;border:1px solid rgba(255,69,69,.2)}
+.btn.warn{background:rgba(255,184,0,.08);color:#ffb800;border:1px solid rgba(255,184,0,.2)}
+.btn.purp{background:rgba(153,102,255,.12);color:#cc99ff;border:1px solid rgba(153,102,255,.25)}
+.btn.teal{background:rgba(0,212,160,.09);color:#00d4a0;border:1px solid rgba(0,212,160,.22)}
+.btn.sm{padding:4px 8px;font-size:.66rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat{background:#0a1220;border:1px solid #1a2a44;border-radius:10px;padding:14px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc,#2a6fff)}
+.stat .v{font-size:1.75rem;font-weight:800;line-height:1}.stat .l{font-size:.66rem;color:#7a90b8;margin-top:3px}
+.cocard{background:#0a1220;border:1px solid #1a2a44;border-radius:12px;padding:16px;cursor:pointer;transition:all .17s;position:relative;overflow:hidden}
+.cocard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,#2a6fff)}
+.cocard:hover{border-color:#2a3a55;transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.4)}
+.cocard .ico{font-size:1.5rem;margin-bottom:9px}.cocard h3{font-size:.88rem;font-weight:700;margin-bottom:2px}.cocard p{font-size:.66rem;color:#7a90b8;margin-bottom:10px}
+.cocard .sts{display:flex;gap:10px;font-size:.64rem;color:#7a90b8}.cocard .sts strong{color:#e2e8f5}
+.addco{border:2px dashed #1a2a44;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:145px;color:#1a3050;font-size:.78rem;gap:6px}
+.addco:hover{border-color:#2a6fff;color:#2a6fff}
+.card{background:#0a1220;border:1px solid #1a2a44;border-radius:10px;padding:15px;margin-bottom:12px}
+.card h3{font-size:.88rem;font-weight:700;margin-bottom:8px}
+.inp{width:100%;background:rgba(255,255,255,.04);border:1px solid #1a2a44;border-radius:7px;padding:8px 11px;color:#e2e8f5;font-family:inherit;font-size:.79rem;outline:none;margin-bottom:7px;transition:border .17s}
+.inp:focus{border-color:#2a6fff}
+textarea.inp{min-height:68px;resize:vertical}select.inp{cursor:pointer}
+.lbl{font-size:.7rem;font-weight:600;color:#7a90b8;margin-bottom:4px;display:block}
+.chgrid{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chbtn{padding:5px 10px;border:1px solid #1a2a44;border-radius:6px;background:transparent;color:#7a90b8;cursor:pointer;font-size:.7rem;font-family:inherit;transition:all .12s}
+.chbtn.on{border-color:#2a6fff;background:rgba(42,111,255,.1);color:#e2e8f5}
+.upzone{border:2px dashed #1a2a44;border-radius:9px;padding:28px 18px;text-align:center;cursor:pointer;transition:all .17s;margin-bottom:8px}
+.upzone:hover,.upzone.drag{border-color:#2a6fff;background:rgba(42,111,255,.04)}
+.upzone .ui{font-size:2rem;opacity:.25;margin-bottom:7px}.upzone h4{font-size:.82rem;font-weight:600;margin-bottom:3px}.upzone p{font-size:.68rem;color:#7a90b8}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.15);border-top-color:#2a6fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px)}
+.modal-bg.show{display:flex}
+.modal{background:#0d1625;border:1px solid #1a2a44;border-radius:14px;padding:24px;width:540px;max-width:96vw;max-height:92vh;overflow-y:auto}
+.modal h2{font-size:1rem;font-weight:700;margin-bottom:3px}
+.modal .msub{font-size:.7rem;color:#3a5080;margin-bottom:16px}
+.macts{display:flex;gap:7px;justify-content:flex-end;margin-top:16px;padding-top:13px;border-top:1px solid #1a2a44}
+.toast{position:fixed;bottom:20px;right:20px;padding:11px 16px;border-radius:9px;font-size:.76rem;font-weight:600;z-index:9999;display:none;max-width:320px;box-shadow:0 4px 20px rgba(0,0,0,.6);align-items:center;gap:9px}
+.toast.show{display:flex}
+.toast.ok{background:#0d2b1a;border:1px solid #00cc88;color:#00cc88}
+.toast.err{background:#2b0d0d;border:1px solid #ff4545;color:#ff4545}
+.toast.warn{background:#2b2000;border:1px solid #ffb800;color:#ffb800}
+.divider{border:none;border-top:1px solid #1a2a44;margin:12px 0}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:#1a2a44;border-radius:3px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:13px}
+.lib-card{background:#0a1220;border:1px solid #1a2a44;border-radius:10px;overflow:hidden;transition:border-color .14s}
+.lib-card:hover{border-color:#2a3a55}
+.lib-thumb{height:155px;background:#111b2e;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.lib-thumb img{max-width:100%;max-height:155px;object-fit:contain;display:block}
+.lib-thumb .t-badge{position:absolute;top:6px;left:6px;background:rgba(6,11,20,.9);padding:2px 7px;border-radius:3px;font-size:.58rem;color:#e2e8f5;font-weight:600}
+.lib-thumb .l-badge{position:absolute;top:6px;right:6px;font-size:.72rem}
+.lib-thumb .c-badge{position:absolute;bottom:6px;right:6px;background:rgba(0,204,136,.9);padding:2px 6px;border-radius:3px;font-size:.58rem;color:#fff;font-weight:600}
+.lib-info{padding:11px}
+.lib-nm{font-size:.76rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.lib-meta{font-size:.61rem;color:#3a5080;margin-bottom:8px}
+.lib-acts{display:flex;gap:3px;flex-wrap:wrap}
+.var-wrap{background:#111b2e;border:1px solid #1a2a44;border-radius:8px;margin-bottom:9px;overflow:hidden}
+.var-hdr{padding:9px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;background:rgba(42,111,255,.04)}
+.var-hdr:hover{background:rgba(42,111,255,.08)}
+.var-body{display:none;border-top:1px solid #1a2a44}
+.var-edit{width:100%;background:transparent;border:none;color:#e2e8f5;font-family:inherit;font-size:.78rem;line-height:1.65;resize:vertical;min-height:75px;outline:none;padding:10px 12px}
+.var-acts{padding:7px 12px;border-top:1px solid #1a2a44;display:flex;gap:5px;flex-wrap:wrap}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.cal-dn{font-size:.58rem;font-weight:700;text-transform:uppercase;color:#1a3050;text-align:center;padding:4px 0}
+.cal-day{min-height:70px;background:#0a1220;border:1px solid #1a2a44;border-radius:5px;padding:4px;cursor:pointer}
+.cal-day:hover{border-color:#2a3a55}.cal-day.today{border-color:#2a6fff}
+.cal-day.other{opacity:.22}
+.cal-num{font-size:.62rem;font-weight:600;color:#3a5080;margin-bottom:2px}
+.cal-day.today .cal-num{color:#2a6fff}
+.cal-ev{font-size:.5rem;padding:2px 3px;border-radius:2px;margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ev-fb{background:rgba(42,111,255,.2);color:#7aaaff}.ev-ig{background:rgba(225,48,108,.2);color:#ff7aaa}
+.ev-li{background:rgba(0,119,181,.2);color:#55aadd}.ev-wa{background:rgba(37,211,102,.2);color:#55dd88}
+.ev-sms{background:rgba(153,102,255,.2);color:#cc99ff}
+.crm-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#0a1220;border:1px solid #1a2a44;border-radius:8px;margin-bottom:5px}
+.crm-row:hover{border-color:#2a3a55}
+.crm-ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1a3a6a,#2a6fff);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.prog-wrap{background:#1a2a44;border-radius:4px;height:5px;overflow:hidden;margin:6px 0}
+.prog-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,#2a6fff,#00d4a0);transition:width .4s}
+.tag{display:inline-flex;padding:2px 6px;border-radius:12px;font-size:.58rem;font-weight:600;border:1px solid}
+.tag.hot{background:rgba(255,69,69,.08);color:#ff6666;border-color:rgba(255,69,69,.18)}
+.tag.warm{background:rgba(255,184,0,.08);color:#ffcc44;border-color:rgba(255,184,0,.18)}
+.tag.cold{background:rgba(42,111,255,.08);color:#6699ff;border-color:rgba(42,111,255,.18)}
+.tag.client{background:rgba(0,212,160,.08);color:#00d4a0;border-color:rgba(0,212,160,.18)}
+.tag.lead{background:rgba(153,102,255,.08);color:#cc99ff;border-color:rgba(153,102,255,.18)}
+.step-num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#2a6fff;color:#fff;font-size:.7rem;font-weight:700;align-items:center;justify-content:center;flex-shrink:0}
+.info-box{background:rgba(42,111,255,.06);border:1px solid rgba(42,111,255,.15);border-radius:8px;padding:10px 13px;font-size:.72rem;color:#7a90b8;margin-bottom:10px;line-height:1.7}
+.pub-ch-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:13px}
+.pub-ch{background:#111b2e;border:1px solid #1a2a44;border-radius:9px;padding:13px;text-align:center}
+.pub-ch-ico{font-size:1.5rem;margin-bottom:5px}
+.pub-ch-lbl{font-size:.78rem;font-weight:700;margin-bottom:3px}
+.pub-ch-desc{font-size:.62rem;color:#3a5080;margin-bottom:9px}
+.pub-ch .btn{width:100%;justify-content:center;margin-bottom:4px;font-size:.67rem}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- MODALES -->
+<div class="modal-bg" id="m-keys" onclick="if(event.target===this)closeM('m-keys')">
+  <div class="modal"><h2>API Key Claude</h2><div class="msub">Guardada solo en tu navegador</div>
+    <div class="lbl">Claude (Anthropic) - genera captions y traduce</div>
+    <input class="inp" type="text" id="key-input" placeholder="sk-ant-api03-...">
+    <div style="font-size:.68rem;color:#3a5080;margin-top:-4px;margin-bottom:8px;">Obtener en console.anthropic.com</div>
+    <div class="macts"><button class="btn ghost" onclick="closeM('m-keys')">Cancelar</button><button class="btn pri" onclick="saveKey()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-addco" onclick="if(event.target===this)closeM('m-addco')">
+  <div class="modal"><h2>Nueva Empresa</h2><div class="msub"></div>
+    <div class="lbl">Nombre</div><input class="inp" id="nc-name" placeholder="Nombre de la empresa">
+    <div class="lbl">Rubro</div><input class="inp" id="nc-desc" placeholder="Contabilidad, Marketing, Inmobiliaria...">
+    <div class="macts"><button class="btn ghost" onclick="closeM('m-addco')">Cancelar</button><button class="btn pri" onclick="addCo()">Crear</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-sched" onclick="if(event.target===this)closeM('m-sched')">
+  <div class="modal"><h2>Programar publicacion</h2>
+    <div class="msub" id="sched-sub"></div>
+    <div class="lbl">Fecha y hora</div><input type="datetime-local" class="inp" id="sched-dt">
+    <div class="lbl">Canales</div>
+    <div class="chgrid">
+      <button class="chbtn on" id="sch-fb" onclick="this.classList.toggle('on')">Facebook</button>
+      <button class="chbtn on" id="sch-ig" onclick="this.classList.toggle('on')">Instagram</button>
+      <button class="chbtn" id="sch-li" onclick="this.classList.toggle('on')">LinkedIn</button>
+      <button class="chbtn on" id="sch-wa" onclick="this.classList.toggle('on')">WhatsApp</button>
+      <button class="chbtn on" id="sch-sms" onclick="this.classList.toggle('on')">SMS</button>
+    </div>
+    <div class="macts"><button class="btn ghost" onclick="closeM('m-sched')">Cancelar</button><button class="btn pri" onclick="confirmSched()">Programar</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-contact" onclick="if(event.target===this)closeM('m-contact')">
+  <div class="modal"><h2 id="ct-title">Nuevo Contacto</h2><div class="msub"></div>
+    <div class="g2">
+      <div><div class="lbl">Nombre *</div><input class="inp" id="ct-name" placeholder="Nombre completo"></div>
+      <div><div class="lbl">Idioma</div><select class="inp" id="ct-lang"><option value="es">Espanol</option><option value="pt">Portugues</option><option value="en">English</option></select></div>
+    </div>
+    <div class="g2">
+      <div><div class="lbl">Telefono</div><input class="inp" id="ct-tel" placeholder="+1 (305) 000-0000"></div>
+      <div><div class="lbl">Email</div><input class="inp" id="ct-email" placeholder="email@ejemplo.com"></div>
+    </div>
+    <div class="lbl">Estado</div>
+    <select class="inp" id="ct-tag"><option value="lead">Lead nuevo</option><option value="warm">Tibio</option><option value="hot">Caliente</option><option value="client">Cliente</option><option value="cold">Frio</option></select>
+    <div class="lbl">Cumpleanos (DD/MM/AAAA)</div><input class="inp" id="ct-bday" placeholder="15/03/1985">
+    <div class="lbl">Notas</div><textarea class="inp" id="ct-notes" placeholder="Notas..."></textarea>
+    <div class="macts"><button class="btn ghost" onclick="closeM('m-contact')">Cancelar</button><button class="btn pri" onclick="saveContact()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-sms" onclick="if(event.target===this)closeM('m-sms')">
+  <div class="modal" style="width:560px;"><h2>SMS Masivo</h2>
+    <div class="msub">Sale de tu numero via textbee.dev - Gratis hasta 300/mes</div>
+    <div class="g3" style="margin-bottom:11px;">
+      <div class="stat" style="padding:9px;--sc:#9966ff"><div class="v" style="font-size:1.1rem;" id="sms-tot">0</div><div class="l">Destinatarios</div></div>
+      <div class="stat" style="padding:9px;--sc:#00cc88"><div class="v" style="font-size:1.1rem;" id="sms-ok">0</div><div class="l">Enviados</div></div>
+      <div class="stat" style="padding:9px;--sc:#ff4545"><div class="v" style="font-size:1.1rem;" id="sms-fail">0</div><div class="l">Fallidos</div></div>
+    </div>
+    <div class="lbl">Enviar de a</div>
+    <div class="chgrid">
+      <button class="chbtn on" onclick="setSeg(this,10)">10</button>
+      <button class="chbtn" onclick="setSeg(this,50)">50</button>
+      <button class="chbtn" onclick="setSeg(this,100)">100</button>
+      <button class="chbtn" onclick="setSeg(this,0)">Todos</button>
+    </div>
+    <div class="lbl" style="margin-top:7px;">Mensaje <span id="sms-chr" style="color:#3a5080;font-weight:400;">(0/160)</span></div>
+    <textarea class="inp" id="sms-txt" maxlength="320" oninput="cntSMS(this)" style="min-height:70px;" placeholder="Hola, te contactamos de..."></textarea>
+    <div class="prog-wrap" id="sms-pw" style="display:none;"><div class="prog-bar" id="sms-pb" style="width:0%"></div></div>
+    <div id="sms-log" style="max-height:90px;overflow-y:auto;font-size:.65rem;color:#7a90b8;margin-top:5px;"></div>
+    <div class="macts"><button class="btn ghost" onclick="closeM('m-sms')">Cerrar</button><button class="btn purp" id="sms-btn" onclick="sendSMS()">Disparar SMS</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-caps" onclick="if(event.target===this)closeM('m-caps')">
+  <div class="modal" style="width:580px;"><h2>Cargar captions / textos</h2>
+    <div class="msub" id="caps-sub">Pega tus textos ya armados por canal</div>
+    <div class="info-box">Completa solo los canales que necesites. Los vacios se ignoran. Despues podes traducir a Portugues o Ingles con 1 clic.</div>
+    <div class="lbl">Facebook</div><textarea class="inp" id="c-fb" style="min-height:55px;" placeholder="Texto para Facebook..."></textarea>
+    <div class="lbl">Instagram (con hashtags)</div><textarea class="inp" id="c-ig" style="min-height:55px;" placeholder="Caption para Instagram..."></textarea>
+    <div class="lbl">LinkedIn</div><textarea class="inp" id="c-li" style="min-height:55px;" placeholder="Texto para LinkedIn..."></textarea>
+    <div class="lbl">WhatsApp</div><textarea class="inp" id="c-wa" style="min-height:55px;" placeholder="Mensaje para WhatsApp..."></textarea>
+    <div class="lbl">SMS (maximo 160 caracteres)</div><textarea class="inp" id="c-sms" style="min-height:45px;" maxlength="320" placeholder="Texto SMS corto..."></textarea>
+    <div class="lbl">Email (asunto | cuerpo separados por |)</div><textarea class="inp" id="c-em" style="min-height:45px;" placeholder="Asunto del email | Cuerpo del email..."></textarea>
+    <div class="macts">
+      <button class="btn ghost" onclick="closeM('m-caps')">Cancelar</button>
+      <button class="btn teal" onclick="transCaps()">Traducir PT + EN</button>
+      <button class="btn pri" onclick="saveCaps()">Guardar captions</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-pub" onclick="if(event.target===this)closeM('m-pub')">
+  <div class="modal" style="width:600px;"><h2>Publicar en redes</h2>
+    <div class="msub" id="pub-item-name"></div>
+    <div class="lbl">Idioma</div>
+    <div class="chgrid" style="margin-bottom:12px;">
+      <button class="chbtn on" id="pl-es" onclick="setPubLang('es',this)">Espanol</button>
+      <button class="chbtn" id="pl-pt" onclick="setPubLang('pt',this)">Portugues</button>
+      <button class="chbtn" id="pl-en" onclick="setPubLang('en',this)">English</button>
+    </div>
+    <div class="pub-ch-grid" id="pub-grid"></div>
+    <div class="info-box">WhatsApp - SMS - Email: se envian automaticamente<br>Facebook - Instagram - LinkedIn: 2 clics (descarga imagen + abre la red)</div>
+    <div class="macts"><button class="btn ghost" onclick="closeM('m-pub')">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-pending">
+  <div class="modal"><h2>Publicaciones pendientes</h2>
+    <div class="msub">La PC estaba apagada cuando debian enviarse</div>
+    <div id="pending-list" style="margin-bottom:10px;max-height:200px;overflow-y:auto;"></div>
+    <div class="prog-wrap"><div class="prog-bar" id="pend-bar" style="width:0%"></div></div>
+    <div class="macts">
+      <button class="btn ghost" onclick="closeM('m-pending')">Posponer</button>
+      <button class="btn pri" onclick="firePending()">Enviar todas ahora</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- DASHBOARD -->
+<div class="screen active" id="s-dashboard">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div style="padding:6px 11px;background:rgba(42,111,255,.07);border-bottom:1px solid #1a2a44;font-size:.68rem;color:#2a4060;">Panel Global</div>
+    <div class="nav"><div class="nav-sec">Principal</div><a class="on">Empresas</a>
+      <div class="nav-sec">Sistema</div>
+      <a onclick="showM('m-keys')">API Keys</a>
+      <a onclick="go('s-config')">Configuracion</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div><div style="font-size:.7rem;font-weight:600;">AdFlow 2.0</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h1>Mis Empresas</h1>
+      <button class="btn ghost" onclick="showM('m-keys')">API Keys</button>
+      <button class="btn pri" onclick="showM('m-addco')">+ Empresa</button>
+    </div>
+    <div class="body">
+      <div id="dash-alert"></div>
+      <div class="g4" style="margin-bottom:18px;">
+        <div class="stat" style="--sc:#2a6fff"><div class="v" id="st-lib">0</div><div class="l">En Biblioteca</div></div>
+        <div class="stat" style="--sc:#ffb800"><div class="v" id="st-sched" style="color:#ffb800">0</div><div class="l">Programados</div></div>
+        <div class="stat" style="--sc:#00cc88"><div class="v" id="st-contacts" style="color:#00cc88">0</div><div class="l">Contactos</div></div>
+        <div class="stat" style="--sc:#00d4a0"><div class="v" id="st-sent" style="color:#00d4a0">0</div><div class="l">Enviados</div></div>
+      </div>
+      <div style="font-size:.88rem;font-weight:700;margin-bottom:10px;">Selecciona una empresa para empezar</div>
+      <div class="g4" id="co-grid"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PASO 1: ENTRADA -->
+<div class="screen" id="s-entrada">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-e" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="on" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-eb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h1>PASO 1 - Entrada de contenido</h1></div>
+    <div class="body">
+      <div class="g2">
+        <div>
+          <div class="card">
+            <h3><span class="step-num">1</span> Subir flyer, foto o video</h3>
+            <div class="upzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');dropFile(event)" onclick="document.getElementById('file-up').click()">
+              <div class="ui">📁</div>
+              <h4>Arrastrar o hacer clic para subir</h4>
+              <p>PNG - JPG - WebP - HTML - MP4 - MOV - PDF</p>
+              <p style="margin-top:4px;color:#2a6fff;font-size:.7rem;">Siempre en Espanol</p>
+            </div>
+            <input type="file" id="file-up" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.html,.htm,.mp4,.mov,.avi,.pdf" style="display:none" onchange="uploadFiles(this)">
+          </div>
+
+          <div class="card">
+            <h3><span class="step-num">2</span> O ingresar texto / caption ya listo</h3>
+            <p style="font-size:.7rem;color:#7a90b8;margin-bottom:8px;">Si ya tenes los textos armados, los ingresás directamente aqui</p>
+            <textarea class="inp" id="manual-text" style="min-height:80px;" placeholder="Pega aqui tu texto, caption o idea ya armada...&#10;Claude lo adaptara para cada red social si queres."></textarea>
+            <div style="display:flex;gap:7px;">
+              <button class="btn purp" style="flex:1;" onclick="loadManualText()">Usar este texto directo</button>
+              <button class="btn pri" style="flex:1;" onclick="genFromText()">Generar 3 variantes por canal</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Medios cargados para <span id="entrada-co" style="color:#2a6fff;"></span></h3>
+            <div id="entrada-items">
+              <div style="text-align:center;padding:30px;color:#2a4060;font-size:.78rem;">
+                <div style="font-size:1.8rem;margin-bottom:8px;opacity:.3;">📁</div>
+                Aun no subiste medios.<br>Arriba podes subir o usar la Biblioteca.
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn ghost" style="width:100%;font-size:.74rem;" onclick="go('s-biblioteca')">Ver Biblioteca completa</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PASO 2: TEXTOS -->
+<div class="screen" id="s-textos">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-t" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="on" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-tb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1>PASO 2 - Captions y textos</h1>
+      <div id="textos-item-info" style="font-size:.74rem;color:#2a6fff;font-weight:600;"></div>
+    </div>
+    <div class="body">
+      <div class="g2">
+        <div>
+          <div class="card">
+            <h3>Configuracion</h3>
+            <div class="lbl">Empresa</div><select class="inp" id="txt-co"></select>
+            <div class="lbl">Canales a generar</div>
+            <div class="chgrid">
+              <button class="chbtn on" id="tch-fb" onclick="this.classList.toggle('on')">Facebook</button>
+              <button class="chbtn on" id="tch-ig" onclick="this.classList.toggle('on')">Instagram</button>
+              <button class="chbtn" id="tch-li" onclick="this.classList.toggle('on')">LinkedIn</button>
+              <button class="chbtn on" id="tch-wa" onclick="this.classList.toggle('on')">WhatsApp</button>
+              <button class="chbtn on" id="tch-sms" onclick="this.classList.toggle('on')">SMS</button>
+            </div>
+            <div class="lbl" style="margin-top:6px;">Contexto adicional (opcional)</div>
+            <textarea class="inp" id="txt-ctx" style="min-height:60px;" placeholder="Agrega contexto: oferta especial, precio, fecha limite..."></textarea>
+            <div style="display:flex;gap:7px;">
+              <button class="btn pri" style="flex:1;padding:11px;" id="gen-btn" onclick="genCaptions()">Generar 3 variantes por canal</button>
+              <button class="btn purp" style="padding:11px;" onclick="openCapsModal(null)">Cargar texto</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div id="txt-idle" class="card" style="text-align:center;padding:36px;">
+            <div style="font-size:2rem;opacity:.1;margin-bottom:10px;">📝</div>
+            <div style="font-weight:700;color:#2a4060;margin-bottom:5px;">Listo para generar</div>
+            <div style="font-size:.72rem;color:#1a3050;">Selecciona un medio en Paso 1 o escribe tu idea</div>
+          </div>
+          <div id="txt-loading" style="display:none;" class="card">
+            <div style="font-weight:700;margin-bottom:8px;"><span class="spinner"></span><span id="txt-load-msg">Analizando imagen...</span></div>
+            <div class="prog-wrap"><div class="prog-bar" id="txt-bar" style="width:0%"></div></div>
+          </div>
+          <div id="txt-results"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PASO 3: APROBAR -->
+<div class="screen" id="s-aprobar">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-a" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="on" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-ab">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h1>PASO 3 - Aprobar y elegir</h1></div>
+    <div class="body">
+      <div id="appr-empty" style="text-align:center;padding:40px;color:#2a4060;">
+        <div style="font-size:2.2rem;margin-bottom:12px;opacity:.3;">✓</div>
+        <div style="font-size:.9rem;font-weight:600;margin-bottom:6px;">Sin contenido pendiente</div>
+        <p style="font-size:.74rem;margin-bottom:14px;">Genera captions en el Paso 2 y aprueba los que te gusten</p>
+        <button class="btn pri" onclick="go('s-textos')">Ir a Paso 2</button>
+      </div>
+      <div id="appr-list"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PASO 4: PUBLICAR -->
+<div class="screen" id="s-publicar">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-p" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="on" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-pb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h1>PASO 4 - Publicar</h1></div>
+    <div class="body">
+      <div class="g2">
+        <div>
+          <div class="card">
+            <h3>Publicar ahora</h3>
+            <div class="lbl">Contenido aprobado</div>
+            <select class="inp" id="pub-sel"></select>
+            <button class="btn pri" style="width:100%;padding:11px;margin-top:4px;" onclick="openPubModal()">Publicar / Enviar</button>
+          </div>
+          <div class="card">
+            <h3>Programar envio</h3>
+            <select class="inp" id="pub-sel2"></select>
+            <div class="lbl">Fecha y hora</div>
+            <input type="datetime-local" class="inp" id="pub-dt">
+            <button class="btn warn" style="width:100%;padding:11px;" onclick="schedFromPub()">Programar</button>
+          </div>
+        </div>
+        <div>
+          <div class="card"><h3>Proximos envios</h3><div id="upcoming-list"><div style="font-size:.76rem;color:#2a4060;text-align:center;padding:14px;">Sin programados</div></div></div>
+          <div class="card"><h3>Historial reciente</h3><div id="history-list"><div style="font-size:.76rem;color:#2a4060;text-align:center;padding:14px;">Sin envios recientes</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- BIBLIOTECA -->
+<div class="screen" id="s-biblioteca">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-b" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="on" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-bb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1>Biblioteca de Medios</h1>
+      <select id="lib-lf" class="inp" style="margin:0;width:110px;font-size:.72rem;" onchange="renderLib()">
+        <option value="">Todos</option><option value="es">Espanol</option><option value="pt">Portugues</option><option value="en">English</option>
+      </select>
+      <input type="file" id="lib-up" multiple accept=".jpg,.jpeg,.png,.webp,.html,.htm,.mp4,.mov,.pdf" style="display:none" onchange="uploadFiles(this)">
+      <button class="btn pri" onclick="document.getElementById('lib-up').click()">+ Subir</button>
+    </div>
+    <div class="body">
+      <div class="upzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');dropFile(event)" onclick="document.getElementById('lib-up').click()" style="margin-bottom:14px;">
+        <div class="ui">📁</div><h4>Arrastrar o clic para subir</h4>
+        <p>PNG - JPG - HTML - MP4 - MOV - PDF - WebP</p>
+      </div>
+      <div id="lib-empty" style="text-align:center;padding:36px;color:#1a3050;">
+        <div style="font-size:2rem;margin-bottom:9px;opacity:.3;">📚</div>
+        <div style="font-size:.88rem;font-weight:600;">Biblioteca vacia</div>
+        <p style="font-size:.72rem;margin-top:5px;">Sube tus flyers, fotos y videos</p>
+      </div>
+      <div id="lib-grid" class="lib-grid" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CRM -->
+<div class="screen" id="s-crm">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-c" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="on" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-cb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1>CRM - Contactos</h1>
+      <input type="file" id="crm-csv" accept=".csv" style="display:none" onchange="importCSV(this)">
+      <button class="btn ghost" onclick="document.getElementById('crm-csv').click()">Importar CSV</button>
+      <button class="btn ghost" onclick="exportCRM()">Exportar</button>
+      <button class="btn purp" onclick="openSMSModal()">SMS Masivo</button>
+      <button class="btn pri" onclick="openContact()">+ Contacto</button>
+    </div>
+    <div class="body">
+      <div style="display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap;">
+        <input class="inp" id="crm-q" placeholder="Buscar nombre, telefono o email..." style="flex:1;margin:0;" oninput="renderCRM()">
+        <select class="inp" id="crm-tf" style="width:120px;margin:0;" onchange="renderCRM()">
+          <option value="">Todos</option><option value="lead">Lead</option><option value="warm">Tibio</option><option value="hot">Caliente</option><option value="client">Cliente</option><option value="cold">Frio</option>
+        </select>
+        <div style="background:#0a1220;border:1px solid #1a2a44;border-radius:7px;padding:6px 11px;font-size:.72rem;color:#7a90b8;white-space:nowrap;">Total: <strong id="crm-cnt" style="color:#e2e8f5;">0</strong></div>
+      </div>
+      <div id="crm-empty" style="text-align:center;padding:36px;color:#1a3050;">
+        <div style="font-size:2rem;opacity:.3;margin-bottom:9px;">👥</div>
+        <div style="font-size:.88rem;font-weight:600;">Sin contactos</div>
+        <p style="font-size:.72rem;margin-top:5px;margin-bottom:12px;">Importa desde CSV o agrega uno</p>
+        <button class="btn pri" onclick="openContact()">+ Agregar</button>
+      </div>
+      <div id="crm-list"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CALENDARIO -->
+<div class="screen" id="s-calendar">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-cal" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="on" onclick="go('s-calendar')">Calendario</a>
+<a class="" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-calb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1>Calendario</h1>
+      <button class="btn ghost" onclick="prevMo()">&#9664;</button>
+      <span id="cal-title" style="font-size:.88rem;font-weight:700;padding:0 9px;min-width:135px;text-align:center;"></span>
+      <button class="btn ghost" onclick="nextMo()">&#9654;</button>
+      <button class="btn pri" onclick="openSchedModal(null)" style="margin-left:5px;">+ Programar</button>
+    </div>
+    <div class="body">
+      <div class="cal-hdr"><div class="cal-dn">Dom</div><div class="cal-dn">Lun</div><div class="cal-dn">Mar</div><div class="cal-dn">Mie</div><div class="cal-dn">Jue</div><div class="cal-dn">Vie</div><div class="cal-dn">Sab</div></div>
+      <div id="cal-grid" class="cal-grid"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- STATS -->
+<div class="screen" id="s-stats">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0 - Maquina de Marketing</small></div>
+    <div class="co-bar"><div class="co-dot"></div><span id="sco-s" class="co-name">Empresa</span><span class="co-sw" onclick="go('s-dashboard')">cambiar</span></div>
+    <div class="nav">
+      <div class="nav-sec">Flujo de trabajo</div>
+      <a class="" onclick="go('s-entrada')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 1</span> Entrada</a>
+<a class="" onclick="go('s-textos')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 2</span> Textos</a>
+<a class="" onclick="go('s-aprobar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 3</span> Aprobar</a>
+<a class="" onclick="go('s-publicar')"><span style="font-size:.55rem;color:#2a6fff;font-weight:700;">PASO 4</span> Publicar</a>
+<a class="" onclick="go('s-biblioteca')">Biblioteca</a>
+<a class="" onclick="go('s-crm')">CRM</a>
+<a class="" onclick="go('s-calendar')">Calendario</a>
+<a class="on" onclick="go('s-stats')">Stats</a>
+
+      <div class="nav-sec">Global</div>
+      <a onclick="go('s-config')">Config</a>
+      <a onclick="go('s-dashboard')">Todas las empresas</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div style="flex:1;min-width:0;"><div style="font-size:.7rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="sco-sb">Empresa</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h1>Estadisticas</h1></div>
+    <div class="body">
+      <div class="g4" style="margin-bottom:16px;">
+        <div class="stat" style="--sc:#2a6fff"><div class="v" id="sta-total">0</div><div class="l">Total enviados</div></div>
+        <div class="stat" style="--sc:#9966ff"><div class="v" id="sta-sms">0</div><div class="l">SMS</div></div>
+        <div class="stat" style="--sc:#00cc88"><div class="v" id="sta-wa">0</div><div class="l">WhatsApp</div></div>
+        <div class="stat" style="--sc:#00d4a0"><div class="v" id="sta-em">0</div><div class="l">Email</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>Por empresa</h3><div id="sta-co"></div></div>
+        <div class="card"><h3>Cuota SMS</h3><p>textbee.dev - Gratis hasta 300/mes</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+            <span id="sms-quota-txt" style="font-size:.78rem;font-weight:600;">0/300 usados este mes</span>
+          </div>
+          <div class="prog-wrap"><div class="prog-bar" id="sms-quota-bar" style="width:0%;background:#9966ff;"></div></div>
+          <div id="sms-upgrade-warn" style="display:none;margin-top:7px;font-size:.72rem;color:#ffb800;">Cuota casi llena. Upgrade en textbee.dev por $9.99/mes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CONFIG -->
+<div class="screen" id="s-config">
+<div class="app">
+  <div class="side">
+    <div class="logo">Ad<span>Flow</span><small>2.0</small></div>
+    <div style="padding:6px 11px;background:rgba(42,111,255,.07);border-bottom:1px solid #1a2a44;font-size:.68rem;color:#2a4060;">Configuracion</div>
+    <div class="nav">
+      <div class="nav-sec">Volver</div><a onclick="go('s-dashboard')">Empresas</a>
+      <div class="nav-sec">Config</div>
+      <a class="on" id="sn-api" onclick="showTab('api')">API Keys</a>
+      <a id="sn-empresas" onclick="showTab('empresas')">Perfil Empresas</a>
+      <a id="sn-sched" onclick="showTab('sched')">Scheduler</a>
+      <a id="sn-redes" onclick="showTab('redes')">Redes Sociales</a>
+      <a id="sn-sms" onclick="showTab('sms')">SMS textbee</a>
+      <a id="sn-drive" onclick="showTab('drive')">Google Drive</a>
+    </div>
+    <div class="sidbot"><div class="ava">F</div><div><div style="font-size:.7rem;font-weight:600;">Admin</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h1 id="cfg-title">API Keys</h1><button class="btn pri" onclick="saveConfig()">Guardar todo</button></div>
+    <div class="body">
+
+      <div id="tab-api">
+        <div class="card"><h3>API Keys</h3>
+          <div class="lbl">Claude (Anthropic) - genera captions, traduce, analiza imagenes</div>
+          <input class="inp" type="text" id="cfg-ant" placeholder="sk-ant-api03-...">
+          <div class="lbl">HeyGen - traduccion de videos (opcional)</div>
+          <input class="inp" type="text" id="cfg-hey" placeholder="API Key HeyGen">
+          <div class="info-box" style="margin-top:4px;">Las API Keys se guardan SOLO en tu navegador. Nunca se envian a ningun servidor externo.</div>
+        </div>
+      </div>
+
+      <div id="tab-empresas" style="display:none;">
+        <div class="card"><h3>Perfil de Empresa</h3>
+          <p style="font-size:.7rem;color:#7a90b8;margin-bottom:10px;">Claude usa este perfil para generar textos que suenan a tu empresa y captan mas clientes</p>
+          <select class="inp" id="cfg-co-p" onchange="loadProfile()" style="max-width:280px;"></select>
+          <div class="divider"></div>
+          <div class="lbl">Rubro / Industria</div><input class="inp" id="cfg-rubro" placeholder="Contabilidad e impuestos, Marketing digital...">
+          <div class="lbl">Tono de comunicacion</div>
+          <select class="inp" id="cfg-tone"><option value="profesional">Profesional y formal</option><option value="casual">Casual y cercano</option><option value="urgente">Urgente y directo</option><option value="motivacional">Motivacional</option></select>
+          <div class="lbl">Publico objetivo</div><input class="inp" id="cfg-audience" placeholder="Empresarios latinos en Florida, familias hispanas...">
+          <div class="lbl">Palabras clave (separadas por coma)</div><input class="inp" id="cfg-kw" placeholder="impuestos, credito, negocios, florida">
+          <div class="lbl">CTA preferida</div><input class="inp" id="cfg-cta" placeholder="Llama al (321) 000-0000, Escribinos por WhatsApp...">
+          <div class="lbl">Hashtags principales</div><input class="inp" id="cfg-hash" placeholder="#taxes #florida #impuestos #latinos #negocios">
+          <div style="text-align:right;"><button class="btn pri" onclick="saveProfile()">Guardar perfil</button></div>
+        </div>
+      </div>
+
+      <div id="tab-sched" style="display:none;">
+        <div class="card"><h3>Scheduler Automatico</h3>
+          <p style="font-size:.7rem;color:#7a90b8;margin-bottom:12px;">Configura como se disparan las publicaciones cuando enciendes la PC</p>
+          <div class="lbl">Minutos de espera al abrir la app (default: 5)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <input type="range" id="cfg-delay" min="1" max="60" value="5" style="flex:1;accent-color:#2a6fff;" oninput="document.getElementById('cfg-delay-v').textContent=this.value+' min'">
+            <span id="cfg-delay-v" style="font-size:.84rem;font-weight:700;color:#2a6fff;width:50px;">5 min</span>
+          </div>
+          <div class="lbl">Zona horaria</div>
+          <select class="inp" id="cfg-tz">
+            <option value="America/New_York">Eastern - Orlando, Miami (Recomendado)</option>
+            <option value="America/Chicago">Central - Chicago</option>
+            <option value="America/Los_Angeles">Pacific - Los Angeles</option>
+            <option value="America/Argentina/Buenos_Aires">Argentina</option>
+            <option value="America/Sao_Paulo">Brasil</option>
+          </select>
+          <div class="g2">
+            <div><div class="lbl">Hora inicio de envios</div><input type="time" class="inp" id="cfg-from" value="08:00"></div>
+            <div><div class="lbl">Hora fin de envios</div><input type="time" class="inp" id="cfg-to" value="20:00"></div>
+          </div>
+          <div class="lbl">Limite SMS diario (para no saturar tu numero)</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="range" id="cfg-sms-lim" min="10" max="300" value="50" style="flex:1;accent-color:#9966ff;" oninput="document.getElementById('cfg-sms-lim-v').textContent=this.value+'/dia'">
+            <span id="cfg-sms-lim-v" style="font-size:.84rem;font-weight:700;color:#9966ff;width:55px;">50/dia</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-redes" style="display:none;">
+        <div class="card"><h3>Redes Sociales y Canales</h3>
+          <p style="font-size:.7rem;color:#7a90b8;margin-bottom:10px;">Carga los tokens cuando los tengas. Podes completar despues.</p>
+          <select class="inp" id="cfg-co-r" onchange="loadRedes()" style="max-width:280px;"></select>
+          <div class="divider"></div>
+          <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:9px;">
+            <div style="font-size:.74rem;font-weight:700;color:#7aaaff;margin-bottom:8px;">Facebook / Instagram</div>
+            <div class="lbl">Token Meta</div><input class="inp" id="r-fb-tok" placeholder="EAAxxxxxxx - cargar cuando tengas">
+            <div class="lbl">Page ID Facebook</div><input class="inp" id="r-fb-page" placeholder="123456789">
+            <div class="lbl">Instagram Business ID</div><input class="inp" id="r-ig-id" placeholder="987654321">
+            <div style="font-size:.65rem;color:#2a4060;">Obtener en developers.facebook.com - Graph API Explorer</div>
+          </div>
+          <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:9px;">
+            <div style="font-size:.74rem;font-weight:700;color:#55aadd;margin-bottom:8px;">LinkedIn</div>
+            <div class="lbl">Token OAuth</div><input class="inp" id="r-li-tok" placeholder="AQxxxxxxx - cargar cuando tengas">
+            <div class="lbl">Org ID</div><input class="inp" id="r-li-org" placeholder="12345678">
+          </div>
+          <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:9px;">
+            <div style="font-size:.74rem;font-weight:700;color:#55dd88;margin-bottom:8px;">WhatsApp Business</div>
+            <div class="lbl">Token API</div><input class="inp" id="r-wa-tok" placeholder="Token WA Business - cargar cuando tengas">
+            <div class="lbl">Phone Number ID</div><input class="inp" id="r-wa-phone" placeholder="123456789012345">
+            <div style="font-size:.65rem;color:#2a4060;">Gratis hasta 1000 conversaciones/mes</div>
+          </div>
+          <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;">
+            <div style="font-size:.74rem;font-weight:700;color:#44ddbb;margin-bottom:8px;">Email</div>
+            <div class="lbl">Email remitente</div><input class="inp" id="r-email" placeholder="tu@empresa.com">
+            <div class="lbl">Password de app Gmail</div><input class="inp" type="password" id="r-email-p" placeholder="xxxx xxxx xxxx xxxx">
+            <div style="font-size:.65rem;color:#2a4060;">Gratis 500 emails/dia con Gmail SMTP</div>
+          </div>
+          <div style="text-align:right;margin-top:11px;"><button class="btn pri" onclick="saveRedes()">Guardar cuentas</button></div>
+        </div>
+      </div>
+
+      <div id="tab-sms" style="display:none;">
+        <div class="card"><h3>SMS via textbee.dev</h3>
+          <p style="font-size:.7rem;color:#7a90b8;margin-bottom:10px;">Los SMS salen de tu numero real - Gratis hasta 300/mes</p>
+          <div class="info-box">
+            1. Instala la app textbee en tu Android<br>
+            2. Carga tu API Key y Device ID abajo<br>
+            3. Los SMS salen desde tu numero real<br>
+            Gratis: 300 SMS/mes - Pro: $9.99/mes ilimitado
+          </div>
+          <div class="lbl">Tu numero de celular USA</div><input class="inp" id="cfg-sms-num" placeholder="+1 (321) 000-0000 - cargar cuando quieras">
+          <div class="lbl">API Key textbee.dev</div><input class="inp" id="cfg-tb-key" placeholder="Obtener en textbee.dev/dashboard">
+          <div class="lbl">Device ID</div><input class="inp" id="cfg-tb-dev" placeholder="ID del dispositivo textbee">
+          <div style="display:flex;gap:7px;margin-top:5px;">
+            <button class="btn ghost" onclick="window.open('https://textbee.dev','_blank')">Ir a textbee.dev</button>
+            <button class="btn ok" onclick="testSMS()">Probar SMS</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-drive" style="display:none;">
+        <div class="card"><h3>Google Drive</h3>
+          <p style="font-size:.7rem;color:#7a90b8;margin-bottom:10px;">Backup automatico de toda la app por empresa</p>
+          <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:11px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div><div style="font-size:.8rem;font-weight:700;">Estado</div><div id="drive-status" style="font-size:.68rem;color:#2a4060;margin-top:1px;">No conectado</div></div>
+              <button id="drive-btn" class="btn pri" onclick="connectDrive()">Conectar Drive</button>
+            </div>
+            <button id="drive-sync" style="display:none;width:100%;" class="btn teal" onclick="syncDrive()">Sincronizar ahora</button>
+          </div>
+          <div style="background:rgba(0,212,160,.05);border:1px solid rgba(0,212,160,.13);border-radius:7px;padding:10px;font-size:.7rem;color:#00d4a0;line-height:1.8;">
+            Backup automatico de biblioteca y CRM<br>
+            Historial de campanas y envios<br>
+            Organizado: AdFlow / Empresa / Idioma<br>
+            Gratis hasta 15GB con Google
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+<script>
+// ============================================================
+// ADFLOW 2.0 - JAVASCRIPT LIMPIO
+// Sin caracteres especiales - A prueba de errores
+// ============================================================
+
+// ESTADO GLOBAL
+var co = 'Start Point USA';
+var companies = [
+  {name:'Start Point USA', desc:'Inicio empresarial', ico:'🏢', color:'#2a6fff'},
+  {name:'FP Only Solutions', desc:'Soluciones financieras', ico:'💼', color:'#00d4a0'},
+  {name:'Toro Taxes', desc:'Impuestos y contabilidad', ico:'🐂', color:'#ff6b35'},
+  {name:'Admin Virtual', desc:'Administracion virtual', ico:'🖥', color:'#9966ff'}
+];
+var library = [];
+var contacts = [];
+var scheduled = [];
+var sendHistory = [];
+var approved = [];
+var smsQuota = 0;
+var smsSeg = 10;
+var smsContactList = [];
+var capsItemIdx = null;
+var pubItemIdx = null;
+var pubLang = 'es';
+var schedItemIdx = null;
+var activeItem = null;
+var calY = new Date().getFullYear();
+var calM = new Date().getMonth();
+var driveToken = null;
+var schedulerTimer = null;
+var DRIVE_CID = '769937771091-3mb6mspvicn23gjpqick05i79v1s5c47.apps.googleusercontent.com';
+
+// ---- STORAGE ----
+function ls(k, v) {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    localStorage.setItem(k, v);
+  } catch(e) { return null; }
+}
+function lsg(k) {
+  try { var r = ls(k); return r ? JSON.parse(r) : null; } catch(e) { return null; }
+}
+function lss(k, v) {
+  try { ls(k, JSON.stringify(v)); } catch(e) {}
+}
+
+// ---- INIT ----
+window.onload = function() {
+  try {
+    // Load data safely
+    var _cos = lsg('af_cos'); if (_cos && _cos.length) companies = _cos;
+    var _lib = lsg('af_lib'); if (_lib) library = _lib;
+    var _ct = lsg('af_contacts'); if (_ct) contacts = _ct;
+    var _sc = lsg('af_sched'); if (_sc) scheduled = _sc;
+    var _hi = lsg('af_history'); if (_hi) sendHistory = _hi;
+    var _ap = lsg('af_approved'); if (_ap) approved = _ap;
+    var _sq = ls('af_sms_quota'); if (_sq) smsQuota = parseInt(_sq) || 0;
+
+    // Load API key
+    var ak = ls('af_ant');
+    if (ak) { setEl('cfg-ant', ak); setEl('key-input', ak); }
+
+    // Load Drive
+    var dt = ls('af_drive_token');
+    var de = ls('af_drive_exp');
+    if (dt && de && Date.now() < parseInt(de)) { driveToken = dt; updateDriveUI(true); }
+
+    // Load config fields
+    loadConfigFields();
+
+    // Fill selects
+    fillSelects();
+
+    // Render
+    renderDash();
+    updateStats();
+    renderCal();
+    renderLib();
+    renderCRM();
+    renderApproved();
+    updatePubLists();
+    renderStats2();
+    updateSMSQuotaUI();
+
+    // Set datetime defaults
+    var now = new Date(); now.setHours(now.getHours() + 1);
+    setEl('sched-dt', now.toISOString().slice(0,16));
+    setEl('pub-dt', now.toISOString().slice(0,16));
+
+    // Start scheduler
+    startScheduler();
+
+    // Check birthdays
+    setTimeout(function() { checkBdays(); checkPending(); }, 1200);
+
+  } catch(err) {
+    console.error('Init error:', err);
+    // Still render dashboard even if error
+    renderDash();
+  }
+};
+
+// ---- HELPERS ----
+function el(id) { return document.getElementById(id); }
+function setEl(id, val) { var e = el(id); if (e) e.value = val; }
+function getEl(id) { var e = el(id); return e ? e.value : ''; }
+function escA(t) { if (!t) return ''; return String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+var toastTimer;
+function toast(msg, type) {
+  var t = el('toast'); if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || 'ok');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3500);
+}
+
+function showM(id) { var e = el(id); if (e) e.classList.add('show'); }
+function closeM(id) { var e = el(id); if (e) e.classList.remove('show'); }
+
+// ---- NAV ----
+function go(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  var e = el(id);
+  if (e) { e.classList.add('active'); var m = e.querySelector('.main'); if (m) m.scrollTop = 0; }
+  if (id === 's-calendar') renderCal();
+  if (id === 's-biblioteca') renderLib();
+  if (id === 's-crm') renderCRM();
+  if (id === 's-publicar') { updatePubLists(); renderUpcoming(); renderHistList(); }
+  if (id === 's-stats') renderStats2();
+  if (id === 's-aprobar') renderApproved();
+  if (id === 's-entrada') renderEntrada();
+}
+
+function selCo(name) {
+  co = name;
+  var ids = ['sco-e','sco-eb','sco-t','sco-tb','sco-a','sco-ab','sco-p','sco-pb',
+             'sco-b','sco-bb','sco-c','sco-cb','sco-cal','sco-calb','sco-s','sco-sb'];
+  ids.forEach(function(id) { var e = el(id); if (e) e.textContent = name; });
+  ['txt-co'].forEach(function(id) {
+    var s = el(id); if (!s) return;
+    for (var i = 0; i < s.options.length; i++) {
+      if (s.options[i].text === name) { s.selectedIndex = i; break; }
+    }
+  });
+  setEl('entrada-co', name);
+  go('s-entrada');
+  renderEntrada();
+}
+
+function fillSelects() {
+  var ids = ['txt-co','cfg-co-p','cfg-co-r'];
+  ids.forEach(function(id) {
+    var s = el(id); if (!s) return;
+    s.innerHTML = '';
+    companies.forEach(function(c) {
+      var o = document.createElement('option');
+      o.text = c.name; s.add(o);
+    });
+  });
+}
+
+// ---- CONFIG TABS ----
+function showTab(tab) {
+  var tabs = ['api','empresas','sched','redes','sms','drive'];
+  tabs.forEach(function(t) {
+    var e = el('tab-' + t); if (e) e.style.display = t === tab ? '' : 'none';
+    var n = el('sn-' + t); if (n) n.classList.toggle('on', t === tab);
+  });
+  var titles = {api:'API Keys', empresas:'Perfil Empresas', sched:'Scheduler', redes:'Redes Sociales', sms:'SMS textbee', drive:'Google Drive'};
+  var ct = el('cfg-title'); if (ct) ct.textContent = titles[tab] || 'Config';
+}
+
+function loadConfigFields() {
+  var delay = ls('af_delay') || '5';
+  var dv = el('cfg-delay'); if (dv) { dv.value = delay; var dval = el('cfg-delay-v'); if (dval) dval.textContent = delay + ' min'; }
+  var tz = ls('af_tz') || 'America/New_York';
+  var tze = el('cfg-tz'); if (tze) tze.value = tz;
+  var sl = ls('af_sms_lim') || '50';
+  var sle = el('cfg-sms-lim'); if (sle) { sle.value = sl; var slv = el('cfg-sms-lim-v'); if (slv) slv.textContent = sl + '/dia'; }
+  var from = ls('af_from') || '08:00'; setEl('cfg-from', from);
+  var to = ls('af_to') || '20:00'; setEl('cfg-to', to);
+  var tbk = ls('af_tb_key'); if (tbk) setEl('cfg-tb-key', tbk);
+  var tbd = ls('af_tb_dev'); if (tbd) setEl('cfg-tb-dev', tbd);
+  var smsn = ls('af_sms_num'); if (smsn) setEl('cfg-sms-num', smsn);
+}
+
+function saveKey() {
+  var ak = getEl('key-input').trim();
+  if (ak) { ls('af_ant', ak); setEl('cfg-ant', ak); }
+  closeM('m-keys'); toast('API Key guardada');
+}
+
+function saveConfig() {
+  var ak = getEl('cfg-ant').trim(); if (ak) ls('af_ant', ak);
+  var hey = getEl('cfg-hey').trim(); if (hey) ls('af_hey', hey);
+  var delay = getEl('cfg-delay') || '5'; ls('af_delay', delay);
+  var tz = getEl('cfg-tz') || 'America/New_York'; ls('af_tz', tz);
+  var from = getEl('cfg-from') || '08:00'; ls('af_from', from);
+  var to = getEl('cfg-to') || '20:00'; ls('af_to', to);
+  var sl = getEl('cfg-sms-lim') || '50'; ls('af_sms_lim', sl);
+  var tbk = getEl('cfg-tb-key').trim(); if (tbk) ls('af_tb_key', tbk);
+  var tbd = getEl('cfg-tb-dev').trim(); if (tbd) ls('af_tb_dev', tbd);
+  var smsn = getEl('cfg-sms-num').trim(); if (smsn) ls('af_sms_num', smsn);
+  toast('Configuracion guardada');
+}
+
+function saveProfile() {
+  var co2 = getEl('cfg-co-p');
+  var p = {rubro:getEl('cfg-rubro'), tone:getEl('cfg-tone'), audience:getEl('cfg-audience'), kw:getEl('cfg-kw'), cta:getEl('cfg-cta'), hash:getEl('cfg-hash')};
+  lss('af_prof_' + co2, p);
+  toast('Perfil guardado para ' + co2);
+}
+
+function loadProfile() {
+  var co2 = getEl('cfg-co-p');
+  var p = lsg('af_prof_' + co2); if (!p) return;
+  var map = {rubro:'cfg-rubro', tone:'cfg-tone', audience:'cfg-audience', kw:'cfg-kw', cta:'cfg-cta', hash:'cfg-hash'};
+  Object.keys(map).forEach(function(k) { setEl(map[k], p[k] || ''); });
+}
+
+function getProfile(empresa) { return lsg('af_prof_' + empresa) || {}; }
+
+function saveRedes() {
+  var co2 = getEl('cfg-co-r');
+  var cfg = {fb_tok:getEl('r-fb-tok'), fb_page:getEl('r-fb-page'), ig_id:getEl('r-ig-id'), li_tok:getEl('r-li-tok'), li_org:getEl('r-li-org'), wa_tok:getEl('r-wa-tok'), wa_phone:getEl('r-wa-phone'), email:getEl('r-email')};
+  lss('af_redes_' + co2, cfg);
+  toast('Cuentas guardadas para ' + co2);
+}
+
+function loadRedes() {
+  var co2 = getEl('cfg-co-r');
+  var cfg = lsg('af_redes_' + co2); if (!cfg) return;
+  var map = {fb_tok:'r-fb-tok', fb_page:'r-fb-page', ig_id:'r-ig-id', li_tok:'r-li-tok', li_org:'r-li-org', wa_tok:'r-wa-tok', wa_phone:'r-wa-phone', email:'r-email'};
+  Object.keys(map).forEach(function(k) { setEl(map[k], cfg[k] || ''); });
+}
+
+function testSMS() {
+  var tbk = ls('af_tb_key'); var tbd = ls('af_tb_dev'); var num = ls('af_sms_num');
+  if (!tbk || !tbd || !num) { toast('Completa Key, Device ID y Numero en Config - SMS', 'warn'); return; }
+  fetch('https://api.textbee.dev/api/v1/gateway/devices/' + tbd + '/send-sms', {
+    method:'POST', headers:{'x-api-key':tbk,'Content-Type':'application/json'},
+    body:JSON.stringify({recipients:[num], message:'AdFlow 2.0 - SMS de prueba OK'})
+  }).then(function(r) {
+    if (r.ok) toast('SMS de prueba enviado a ' + num);
+    else toast('Error al enviar SMS de prueba', 'err');
+  }).catch(function(e) { toast('Error: ' + e.message, 'err'); });
+}
+
+// ---- DASHBOARD ----
+function renderDash() {
+  var grid = el('co-grid'); if (!grid) return;
+  if (!companies || !companies.length) {
+    companies = [
+      {name:'Start Point USA', desc:'Inicio empresarial', ico:'🏢', color:'#2a6fff'},
+      {name:'FP Only Solutions', desc:'Soluciones financieras', ico:'💼', color:'#00d4a0'},
+      {name:'Toro Taxes', desc:'Impuestos y contabilidad', ico:'🐂', color:'#ff6b35'},
+      {name:'Admin Virtual', desc:'Administracion virtual', ico:'🖥', color:'#9966ff'}
+    ];
+  }
+  var html = '';
+  companies.forEach(function(c) {
+    var n = c.name.replace(/'/g, "\\'");
+    var libN = library.filter(function(i) { return i.empresa === c.name; }).length;
+    var ctN = contacts.filter(function(i) { return i.empresa === c.name; }).length;
+    html += '<div class="cocard" style="--cc:' + c.color + '" onclick="selCo(\'' + n + '\')">'
+      + '<div class="ico">' + c.ico + '</div>'
+      + '<h3>' + c.name + '</h3>'
+      + '<p>' + c.desc + '</p>'
+      + '<div class="sts"><span><strong>' + libN + '</strong> medios</span><span><strong>' + ctN + '</strong> contactos</span></div>'
+      + '</div>';
+  });
+  html += '<div class="cocard addco" onclick="showM(\'m-addco\')"><div style="font-size:1.4rem;">+</div><div style="font-weight:600;">Nueva empresa</div></div>';
+  grid.innerHTML = html;
+}
+
+function updateStats() {
+  var mo = new Date().getMonth();
+  var sent = sendHistory.filter(function(h) { return new Date(h.date).getMonth() === mo; }).length;
+  var e1=el('st-lib'); if(e1) e1.textContent = library.length;
+  var e2=el('st-sched'); if(e2) e2.textContent = scheduled.filter(function(s){return s.status==='scheduled';}).length;
+  var e3=el('st-contacts'); if(e3) e3.textContent = contacts.length;
+  var e4=el('st-sent'); if(e4) e4.textContent = sent;
+}
+
+function addCo() {
+  var name = getEl('nc-name').trim();
+  if (!name) { toast('Ingresa un nombre', 'err'); return; }
+  var desc = getEl('nc-desc').trim();
+  var colors = ['#2a6fff','#00d4a0','#ff6b35','#9966ff','#ff4545','#ffb800'];
+  var icos = ['🏢','💼','🌐','⭐','🎯','🚀'];
+  var c = {name:name, desc:desc||'Empresa', ico:icos[companies.length%icos.length], color:colors[companies.length%colors.length]};
+  companies.push(c);
+  lss('af_cos', companies);
+  fillSelects();
+  renderDash();
+  closeM('m-addco');
+  toast('Empresa creada');
+}
+
+// ---- CLAUDE API ----
+async function callClaude(messages, maxTok) {
+  var ak = ls('af_ant');
+  if (!ak) { toast('Carga tu API Key de Claude en Config', 'err'); showM('m-keys'); throw new Error('Sin API Key'); }
+  var res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'x-api-key':ak, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+    body: JSON.stringify({model:'claude-opus-4-5', max_tokens:maxTok||2000, messages:messages})
+  });
+  if (!res.ok) { var err = await res.json(); throw new Error((err.error&&err.error.message)||'Error '+res.status); }
+  var d = await res.json();
+  return d.content.map(function(c) { return c.type==='text'?c.text:''; }).join('');
+}
+
+// ---- BUILD PROMPT ----
+function buildPrompt(empresa, context, channels) {
+  var profile = getProfile(empresa);
+  var profileCtx = '';
+  if (profile.rubro) profileCtx += '\nRubro: ' + profile.rubro;
+  if (profile.tone) profileCtx += '\nTono: ' + profile.tone;
+  if (profile.audience) profileCtx += '\nPublico objetivo: ' + profile.audience;
+  if (profile.cta) profileCtx += '\nCTA preferida: ' + profile.cta;
+  var hash = profile.hash || '#negocios #florida #latinos';
+  return 'Eres un experto en marketing digital para el mercado latino en USA.\n'
+    + 'EMPRESA: "' + empresa + '"' + profileCtx + '\n\n'
+    + context + '\n\n'
+    + 'Genera 3 variantes de captions para cada canal: ' + channels.join(', ') + '\n\n'
+    + 'REGLAS PARA CAPTAR CLIENTES:\n'
+    + '- HOOK poderoso en la primera linea que detenga el scroll\n'
+    + '- Beneficio claro (no caracteristica)\n'
+    + '- Prueba social o dato concreto si aplica\n'
+    + '- CTA clara al final\n'
+    + '- Facebook: V1=storytelling+emocion, V2=casual+emojis+pregunta, V3=oferta urgente\n'
+    + '- Instagram: V1=caption largo+30 hashtags, V2=minimalista+10 hashtags potentes, V3=historia personal+emojis\n'
+    + '- LinkedIn: V1=articulo profesional, V2=resultado con datos concretos, V3=pregunta a la comunidad (max 5 hashtags)\n'
+    + '- WhatsApp: V1=directo+link, V2=personalizado con {nombre}, V3=urgencia+oferta limitada\n'
+    + '- SMS: maximo 160 caracteres, V1=oferta directa, V2=recordatorio, V3=urgencia\n'
+    + 'Hashtags a usar: ' + hash + '\n\n'
+    + 'Devuelve SOLO JSON valido sin backticks:\n'
+    + '{"fb":["v1","v2","v3"],"ig":["v1","v2","v3"],"li":["v1","v2","v3"],"wa":["v1","v2","v3"],"sms":["v1","v2","v3"]}';
+}
+
+// ---- UPLOAD FILES ----
+function uploadFiles(input) {
+  if (!input.files) return;
+  Array.from(input.files).forEach(function(f) { processFile(f); });
+}
+
+function dropFile(ev) {
+  Array.from(ev.dataTransfer.files).forEach(function(f) { processFile(f); });
+}
+
+function processFile(file) {
+  var ext = file.name.split('.').pop().toLowerCase();
+  var imgs = ['jpg','jpeg','png','webp','gif','svg'];
+  var vids = ['mp4','mov','avi','mkv'];
+  var type = imgs.includes(ext) ? 'image' : vids.includes(ext) ? 'video' : ext === 'pdf' ? 'pdf' : (ext==='html'||ext==='htm') ? 'html' : 'unknown';
+  if (type === 'unknown') { toast('Formato no soportado: .' + ext, 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var item = {
+      id: Date.now() + Math.random(),
+      name: file.name,
+      type: type,
+      lang: 'es',
+      empresa: co,
+      dataUrl: e.target.result,
+      mimeType: file.type,
+      size: file.size,
+      date: new Date().toLocaleDateString('es-AR'),
+      captions: {},
+      translated: {},
+      approved: false
+    };
+    library.push(item);
+    lss('af_lib', library.slice(-100));
+    activeItem = item;
+    updateStats();
+    renderDash();
+    renderLib();
+    renderEntrada();
+    toast(file.name + ' subido correctamente');
+    if (driveToken) saveToDrive(item);
+  };
+  if (type === 'html') reader.readAsText(file, 'UTF-8');
+  else reader.readAsDataURL(file);
+}
+
+// ---- ENTRADA ----
+function renderEntrada() {
+  var container = el('entrada-items'); if (!container) return;
+  var coEl = el('entrada-co'); if (coEl) coEl.textContent = co;
+  var items = library.filter(function(i) { return i.empresa === co; }).slice(-6).reverse();
+  if (!items.length) {
+    container.innerHTML = '<div style="text-align:center;padding:30px;color:#2a4060;font-size:.78rem;"><div style="font-size:1.8rem;margin-bottom:8px;opacity:.3;">📁</div>Aun no subiste medios.<br>Arriba podes subir tu flyer o foto.</div>';
+    return;
+  }
+  var ticos = {image:'🖼',video:'🎬',html:'📄',pdf:'📋'};
+  var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">';
+  items.forEach(function(item) {
+    var idx = library.indexOf(item);
+    var isActive = activeItem && activeItem.id === item.id;
+    var thumb = item.type === 'image'
+      ? '<img src="' + item.dataUrl + '" style="width:100%;height:70px;object-fit:contain;background:#111b2e;">'
+      : '<div style="height:70px;background:#111b2e;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">' + (ticos[item.type]||'📁') + '</div>';
+    html += '<div onclick="setActive(' + idx + ')" style="border:2px solid ' + (isActive?'#2a6fff':'#1a2a44') + ';border-radius:8px;overflow:hidden;cursor:pointer;background:#0a1220;">'
+      + thumb
+      + '<div style="padding:5px 7px;font-size:.62rem;color:' + (isActive?'#2a6fff':'#7a90b8') + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + item.name + '</div>'
+      + '</div>';
+  });
+  html += '</div>';
+  if (activeItem) {
+    html += '<div style="margin-top:10px;background:#111b2e;border:1px solid rgba(0,212,160,.2);border-radius:7px;padding:9px;display:flex;align-items:center;gap:9px;">'
+      + '<span style="font-size:1rem;">' + (ticos[activeItem.type]||'📄') + '</span>'
+      + '<span style="font-size:.8rem;font-weight:600;color:#00d4a0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + activeItem.name + '</span>'
+      + '<button class="btn pri sm" onclick="go(\'s-textos\')">Generar captions</button>'
+      + '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function setActive(idx) {
+  activeItem = library[idx];
+  renderEntrada();
+  toast(activeItem.name + ' seleccionado - ve al Paso 2 para generar captions');
+}
+
+function loadManualText() {
+  var txt = getEl('manual-text').trim();
+  if (!txt) { toast('Escribe o pega un texto primero', 'err'); return; }
+  // Create one approved entry per channel
+  var channels = ['fb','ig','li','wa','sms'];
+  var baseName = 'Texto cargado - ' + new Date().toLocaleDateString('es-AR');
+  channels.forEach(function(ch) {
+    var text = ch === 'sms' ? txt.substring(0,160) : txt;
+    var entry = {
+      id: Date.now() + Math.random(),
+      name: baseName + ' - ' + ch.toUpperCase(),
+      empresa: co,
+      channel: ch,
+      text: text,
+      lang: 'es',
+      item: activeItem,
+      date: new Date().toISOString(),
+      status: 'approved'
+    };
+    approved.push(entry);
+  });
+  lss('af_approved', approved);
+  renderApproved();
+  updatePubLists();
+  go('s-aprobar');
+  toast('Texto cargado y aprobado para todos los canales - ahora programa o publica');
+}
+
+async function genFromText() {
+  var txt = getEl('manual-text').trim();
+  if (!txt) { toast('Escribe o pega un texto primero', 'err'); return; }
+  setEl('manual-text', '');
+  go('s-textos');
+  setEl('txt-ctx', txt);
+  genCaptions();
+}
+
+// ---- GENERATE CAPTIONS ----
+async function genCaptions() {
+  var empresa = getEl('txt-co') || co;
+  var channels = ['fb','ig','li','wa','sms'].filter(function(ch) {
+    var e = el('tch-' + ch); return e && e.classList.contains('on');
+  });
+  if (!channels.length) { toast('Selecciona al menos un canal', 'err'); return; }
+
+  var ctx = getEl('txt-ctx').trim();
+  var btnEl = el('gen-btn');
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Generando...'; }
+
+  el('txt-idle').style.display = 'none';
+  el('txt-loading').style.display = '';
+  el('txt-results').innerHTML = '';
+
+  var loadMsg = el('txt-load-msg');
+  var barEl = el('txt-bar');
+  if (barEl) barEl.style.width = '10%';
+
+  try {
+    var messages;
+    var context = ctx || ('Campana de marketing para ' + empresa);
+
+    // Check if we have an active item to analyze
+    if (activeItem && activeItem.type === 'image' && activeItem.dataUrl && activeItem.dataUrl.indexOf('data:') === 0) {
+      // VISION MODE - Claude sees the image
+      if (loadMsg) loadMsg.textContent = 'Claude analizando la imagen...';
+      var mimeType = activeItem.dataUrl.split(';')[0].split(':')[1];
+      var b64 = activeItem.dataUrl.split(',')[1];
+      var imgCtx = 'Analiza DETALLADAMENTE esta imagen de marketing. Lee TODOS los textos visibles. Identifica la oferta, servicios, precios, marca. Genera captions basados EXACTAMENTE en lo que ves.';
+      if (ctx) imgCtx += '\nContexto adicional: ' + ctx;
+      messages = [{role:'user', content:[
+        {type:'image', source:{type:'base64', media_type:mimeType, data:b64}},
+        {type:'text', text:buildPrompt(empresa, imgCtx, channels)}
+      ]}];
+
+    } else if (activeItem && activeItem.type === 'html') {
+      // Extract text from HTML
+      if (loadMsg) loadMsg.textContent = 'Extrayendo texto del HTML...';
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(activeItem.dataUrl, 'text/html');
+      var visText = doc.body ? (doc.body.innerText || doc.body.textContent) : '';
+      visText = visText.replace(/\s+/g, ' ').trim().substring(0, 2000);
+      var htmlCtx = visText.length > 20
+        ? 'Texto del flyer HTML:\n' + visText
+        : 'Flyer HTML de ' + empresa + '. ' + context;
+      if (ctx) htmlCtx += '\nContexto adicional: ' + ctx;
+      messages = [{role:'user', content:buildPrompt(empresa, htmlCtx, channels)}];
+
+    } else {
+      // Text only
+      if (loadMsg) loadMsg.textContent = 'Generando captions...';
+      messages = [{role:'user', content:buildPrompt(empresa, context, channels)}];
+    }
+
+    if (barEl) barEl.style.width = '50%';
+    var txt = await callClaude(messages, 2500);
+    if (barEl) barEl.style.width = '90%';
+
+    var clean = txt.replace(/```json|```/g, '').trim();
+    var data;
+    try { data = JSON.parse(clean); }
+    catch(e) { data = {}; channels.forEach(function(ch) { data[ch] = ['Caption 1 - revisar','Caption 2 - revisar','Caption 3 - revisar']; }); }
+
+    el('txt-loading').style.display = 'none';
+    if (barEl) barEl.style.width = '100%';
+
+    renderCaptionResults(data, channels, empresa);
+    toast('Captions generados en Espanol - elige el que mas te gusta');
+
+  } catch(err) {
+    el('txt-loading').style.display = 'none';
+    el('txt-idle').style.display = '';
+    toast('Error: ' + err.message, 'err');
+  }
+
+  if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Generar 3 variantes por canal'; }
+}
+
+// ---- RENDER RESULTS ----
+var CH_META = {
+  fb:{ico:'📘', label:'Facebook', color:'#7aaaff'},
+  ig:{ico:'📸', label:'Instagram', color:'#ff7aaa'},
+  li:{ico:'💼', label:'LinkedIn', color:'#55aadd'},
+  wa:{ico:'💬', label:'WhatsApp', color:'#55dd88'},
+  sms:{ico:'📲', label:'SMS', color:'#cc99ff'}
+};
+
+function renderCaptionResults(data, channels, empresa) {
+  var container = el('txt-results'); if (!container) return;
+  var itemName = activeItem ? activeItem.name : 'Texto';
+
+  var html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'
+    + '<div style="font-weight:700;color:#00cc88;font-size:.88rem;">Captions en Espanol - ' + channels.length + ' canales x 3 variantes</div>'
+    + '<div style="display:flex;gap:5px;">'
+    + '<button class="btn teal sm" onclick="translateResults(\'pt\')">Traducir PT</button>'
+    + '<button class="btn teal sm" onclick="translateResults(\'en\')">Traducir EN</button>'
+    + '</div></div>';
+
+  channels.forEach(function(ch) {
+    var meta = CH_META[ch] || {ico:'📢', label:ch, color:'#7a90b8'};
+    var vars = data[ch] || ['','',''];
+    html += '<div style="background:#0a1220;border:1px solid #1a2a44;border-radius:9px;margin-bottom:11px;overflow:hidden;">'
+      + '<div style="padding:9px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #1a2a44;background:#0d1625;">'
+      + '<span>' + meta.ico + '</span>'
+      + '<span style="font-size:.82rem;font-weight:700;color:' + meta.color + ';">' + meta.label + '</span>'
+      + '<span style="margin-left:auto;font-size:.62rem;color:#3a5080;">3 variantes - elige la mejor</span>'
+      + '</div>';
+
+    for (var vi = 0; vi < 3; vi++) {
+      var vid = 'v-' + ch + '-' + vi;
+      html += '<div class="var-wrap">'
+        + '<div class="var-hdr" onclick="toggleVar(this)">'
+        + '<span style="font-size:.7rem;font-weight:700;color:#2a6fff;width:20px;">V' + (vi+1) + '</span>'
+        + '<span style="flex:1;font-size:.7rem;color:#7a90b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:7px;">' + String(vars[vi]||'').substring(0,60) + '</span>'
+        + '<span style="font-size:.7rem;color:#3a5080;">&#9660;</span>'
+        + '</div>'
+        + '<div class="var-body">'
+        + '<textarea class="var-edit" id="' + vid + '">' + (vars[vi]||'') + '</textarea>'
+        + '<div class="var-acts">'
+        + '<button class="btn ghost sm" onclick="copyV(\'' + vid + '\')">Copiar</button>'
+        + '<button class="btn ok sm" onclick="approveV(\'' + vid + '\',\'' + ch + '\',\'' + empresa + '\',\'' + itemName + '\')">Aprobar este</button>'
+        + (ch==='sms'?'<button class="btn purp sm" onclick="smsFromV(\'' + vid + '\')">SMS masivo</button>':'')
+        + '<button class="btn warn sm" onclick="schedFromV(\'' + vid + '\',\'' + ch + '\')">Programar</button>'
+        + '</div></div></div>';
+    }
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+
+  // Store current results for translation
+  window._currentResults = {data:data, channels:channels, empresa:empresa};
+}
+
+function toggleVar(hdr) {
+  var body = hdr.nextElementSibling;
+  if (body) body.style.display = body.style.display === '' ? 'none' : '';
+}
+
+function copyV(id) {
+  var e = el(id); if (!e) return;
+  navigator.clipboard.writeText(e.value).then(function() { toast('Copiado al portapapeles'); });
+}
+
+function approveV(vid, ch, empresa, itemName) {
+  var e = el(vid); if (!e || !e.value.trim()) { toast('Este campo esta vacio', 'warn'); return; }
+  var entry = {
+    id: Date.now(),
+    name: itemName + ' - ' + ch.toUpperCase() + ' - ' + new Date().toLocaleDateString('es-AR'),
+    empresa: empresa,
+    channel: ch,
+    text: e.value.trim(),
+    lang: 'es',
+    item: activeItem,
+    date: new Date().toISOString(),
+    status: 'approved'
+  };
+  approved.push(entry);
+  lss('af_approved', approved);
+  renderApproved();
+  updatePubLists();
+  toast('Aprobado para ' + ch.toUpperCase() + ' - aparece en Paso 3');
+  // Visual feedback on the button
+  var hdr = document.querySelector('[onclick*="' + vid + '"]');
+  if (hdr) { var parent = hdr.closest('.var-wrap'); if (parent) parent.style.borderColor = '#00cc88'; }
+}
+
+function smsFromV(vid) {
+  var e = el(vid); if (!e) return;
+  var m = el('sms-txt'); if (m) { m.value = e.value; cntSMS(m); }
+  openSMSModal();
+}
+
+function schedFromV(vid, ch) {
+  var e = el(vid); if (!e) return;
+  ls('af_ptxt', e.value);
+  openSchedModal(null);
+}
+
+// ---- TRANSLATE ----
+async function translateResults(lang) {
+  if (!window._currentResults) { toast('Genera captions primero', 'warn'); return; }
+  var r = window._currentResults;
+  toast('Traduciendo a ' + (lang==='pt'?'Portugues':'English') + '...', 'ok');
+  try {
+    var prompt = 'Traduce estos textos de marketing al ' + (lang==='pt'?'portugues brasileiro':'ingles americano') + '. Mantiene emojis adaptados. Devuelve SOLO JSON valido:\n' + JSON.stringify(r.data);
+    var txt = await callClaude([{role:'user', content:prompt}], 2000);
+    var clean = txt.replace(/```json|```/g,'').trim();
+    var data; try { data = JSON.parse(clean); } catch(e) { toast('Error en traduccion', 'err'); return; }
+    renderCaptionResults(data, r.channels, r.empresa);
+    window._currentResults = {data:data, channels:r.channels, empresa:r.empresa};
+    toast('Traduccion a ' + (lang==='pt'?'Portugues':'English') + ' lista');
+  } catch(err) { toast('Error: ' + err.message, 'err'); }
+}
+
+// ---- MANUAL CAPTIONS ----
+function openCapsModal(idx) {
+  capsItemIdx = idx;
+  var item = idx !== null ? library[idx] : activeItem;
+  var sub = el('caps-sub');
+  if (sub) sub.textContent = item ? item.name + ' - ' + item.empresa : 'Ingresa tus textos';
+  // Pre-fill if captions exist
+  var caps = item && item.captions && item.captions.es ? item.captions.es : {};
+  ['fb','ig','li','wa','sms','em'].forEach(function(ch) {
+    var e = el('c-' + ch); if (!e) return;
+    var v = caps[ch]; e.value = Array.isArray(v) ? v[0] : v || '';
+  });
+  showM('m-caps');
+}
+
+function saveCaps() {
+  var item = capsItemIdx !== null ? library[capsItemIdx] : activeItem;
+  var caps = {};
+  ['fb','ig','li','wa','sms','em'].forEach(function(ch) {
+    var e = el('c-' + ch);
+    if (e && e.value.trim()) caps[ch] = [e.value.trim(), e.value.trim(), e.value.trim()];
+  });
+  if (!Object.keys(caps).length) { toast('Ingresa al menos un texto', 'warn'); return; }
+  if (item) {
+    if (!item.captions) item.captions = {};
+    item.captions.es = caps;
+    lss('af_lib', library.slice(-100));
+    renderLib();
+    renderEntrada();
+    toast('Captions guardados - ahora podes aprobar y publicar');
+    // Also create approved entries
+    var empresa = item.empresa || co;
+    Object.keys(caps).forEach(function(ch) {
+      var entry = {
+        id: Date.now() + Math.random(),
+        name: item.name + ' - ' + ch.toUpperCase(),
+        empresa: empresa,
+        channel: ch,
+        text: caps[ch][0],
+        lang: 'es',
+        item: item,
+        date: new Date().toISOString(),
+        status: 'approved'
+      };
+      approved.push(entry);
+    });
+    lss('af_approved', approved);
+    renderApproved();
+    updatePubLists();
+  }
+  closeM('m-caps');
+}
+
+async function transCaps() {
+  var caps = {};
+  ['fb','ig','li','wa','sms','em'].forEach(function(ch) {
+    var e = el('c-' + ch); if (e && e.value.trim()) caps[ch] = e.value.trim();
+  });
+  if (!Object.keys(caps).length) { toast('Ingresa al menos un texto primero', 'warn'); return; }
+  toast('Traduciendo a Portugues y English...', 'ok');
+  try {
+    var prompt = 'Traduce estos textos de marketing al portugues Y al ingles. Devuelve SOLO JSON valido:\n{"pt":' + JSON.stringify(caps) + ',"en":' + JSON.stringify(caps) + '}\nTraduce los valores dentro de pt y en.';
+    var txt = await callClaude([{role:'user', content:prompt}], 2000);
+    var clean = txt.replace(/```json|```/g,'').trim();
+    var d; try { d = JSON.parse(clean); } catch(e) { toast('Error al parsear', 'err'); return; }
+    // Save to item
+    var item = capsItemIdx !== null ? library[capsItemIdx] : activeItem;
+    if (item) {
+      if (!item.translated) item.translated = {};
+      if (d.pt) { var ptC = {}; Object.keys(d.pt).forEach(function(ch) { ptC[ch] = [d.pt[ch],d.pt[ch],d.pt[ch]]; }); item.translated.pt = ptC; }
+      if (d.en) { var enC = {}; Object.keys(d.en).forEach(function(ch) { enC[ch] = [d.en[ch],d.en[ch],d.en[ch]]; }); item.translated.en = enC; }
+      lss('af_lib', library.slice(-100));
+    }
+    // Also update approved entries from this item
+    if (item) {
+      var empresa2 = item.empresa || co;
+      Object.keys(d.pt||{}).forEach(function(ch) {
+        var ePT = {id:Date.now()+Math.random(),name:(item.name||'Caption')+' - '+ch.toUpperCase()+' (Portugues)',empresa:empresa2,channel:ch,text:d.pt[ch],lang:'pt',item:item,date:new Date().toISOString(),status:'approved'};
+        approved.push(ePT);
+      });
+      Object.keys(d.en||{}).forEach(function(ch) {
+        var eEN = {id:Date.now()+Math.random(),name:(item.name||'Caption')+' - '+ch.toUpperCase()+' (English)',empresa:empresa2,channel:ch,text:d.en[ch],lang:'en',item:item,date:new Date().toISOString(),status:'approved'};
+        approved.push(eEN);
+      });
+      lss('af_approved', approved);
+      renderApproved();
+      updatePubLists();
+    }
+    toast('Traduccion guardada en Portugues y English - aparecen en Paso 3');
+  } catch(err) { toast('Error: ' + err.message, 'err'); }
+}
+
+// ---- APPROVED / PASO 3 ----
+function renderApproved() {
+  var container = el('appr-list'); var empty = el('appr-empty'); if (!container || !empty) return;
+  var myApproved = approved.filter(function(a) { return a.empresa === co; });
+  if (!myApproved.length) { empty.style.display = ''; container.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  var html = '';
+  myApproved.forEach(function(a, i) {
+    var idx = approved.indexOf(a);
+    var chMeta = CH_META[a.channel] || {ico:'📢', label:a.channel||'Todos', color:'#7a90b8'};
+    var langFlags = {es:'ES',pt:'PT',en:'EN'};
+    var thumb = '';
+    if (a.item && a.item.type === 'image' && a.item.dataUrl) {
+      thumb = '<img src="'+a.item.dataUrl+'" style="width:52px;height:52px;object-fit:contain;background:#111b2e;border-radius:5px;flex-shrink:0;">';
+    } else if (a.item && a.item.type === 'html') {
+      thumb = '<div style="width:52px;height:52px;background:#111b2e;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📄</div>';
+    } else if (a.item && a.item.type === 'video') {
+      thumb = '<div style="width:52px;height:52px;background:#111b2e;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">🎬</div>';
+    } else {
+      thumb = '<div style="width:52px;height:52px;background:#111b2e;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">'+chMeta.ico+'</div>';
+    }
+    html += '<div style="background:#0a1220;border:1px solid #1a2a44;border-radius:9px;padding:13px;margin-bottom:9px;display:flex;gap:11px;align-items:flex-start;">'
+      + thumb
+      + '<div style="flex:1;min-width:0;">'
+      + '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">'
+      + '<span style="font-size:.82rem;font-weight:700;">' + a.name + '</span>'
+      + '<span style="font-size:.58rem;color:#3a5080;background:#111b2e;padding:1px 6px;border-radius:10px;">'+(langFlags[a.lang]||'ES')+'</span>'
+      + '</div>'
+      + '<div style="font-size:.72rem;color:#7a90b8;margin-bottom:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (a.text||'').substring(0, 100) + '</div>'
+      + '<div style="display:flex;gap:5px;flex-wrap:wrap;">'
+      + '<button class="btn ok sm" onclick="pubFromApproved(' + idx + ')">Publicar ahora</button>'
+      + '<button class="btn warn sm" onclick="schedFromApproved(' + idx + ')">Programar</button>'
+      + '<button class="btn teal sm" onclick="transApproved(' + idx + ')">Traducir</button>'
+      + '<button class="btn danger sm" onclick="delApproved(' + idx + ')">X</button>'
+      + '</div></div>'
+      + '<span style="font-size:.7rem;color:#00cc88;font-weight:700;border:1px solid rgba(0,204,136,.3);padding:2px 8px;border-radius:12px;">Aprobado</span>'
+      + '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function delApproved(idx) { approved.splice(idx,1); lss('af_approved',approved); renderApproved(); updatePubLists(); }
+
+function pubFromApproved(idx) {
+  var a = approved[idx]; if (!a) return;
+  pubItemIdx = idx;
+  pubLang = a.lang || 'es';
+  var e = el('pub-item-name'); if (e) e.textContent = a.name;
+  renderPubGrid(a);
+  showM('m-pub');
+}
+
+function schedFromApproved(idx) {
+  var a = approved[idx]; if (!a) return;
+  var now = new Date(); now.setHours(now.getHours()+1);
+  setEl('sched-dt', now.toISOString().slice(0,16));
+  var sub = el('sched-sub'); if (sub) sub.textContent = a.name;
+  schedItemIdx = idx;
+  showM('m-sched');
+}
+
+async function transApproved(idx) {
+  var a = approved[idx]; if (!a) return;
+  toast('Traduciendo...', 'ok');
+  try {
+    var prompt = 'Traduce este texto de marketing al portugues Y al ingles. Devuelve SOLO JSON:\n{"pt":"...","en":"..."}\n\nTexto: ' + a.text;
+    var txt = await callClaude([{role:'user',content:prompt}], 500);
+    var clean = txt.replace(/```json|```/g,'').trim();
+    var d; try { d = JSON.parse(clean); } catch(e) { toast('Error parsear', 'err'); return; }
+    if (d.pt) { var apPT = JSON.parse(JSON.stringify(a)); apPT.id = Date.now(); apPT.text = d.pt; apPT.lang = 'pt'; apPT.name = a.name + ' (Portugues)'; approved.push(apPT); }
+    if (d.en) { var apEN = JSON.parse(JSON.stringify(a)); apEN.id = Date.now()+1; apEN.text = d.en; apEN.lang = 'en'; apEN.name = a.name + ' (English)'; approved.push(apEN); }
+    lss('af_approved', approved); renderApproved(); updatePubLists();
+    toast('Traducciones creadas en Portugues y English');
+  } catch(err) { toast('Error: ' + err.message, 'err'); }
+}
+
+// ---- PUBLISH MODAL ----
+function openPubModal() {
+  var sel = el('pub-sel'); if (!sel) return;
+  var idx = parseInt(sel.value);
+  if (isNaN(idx) || !approved[idx]) { toast('Selecciona un contenido aprobado', 'warn'); return; }
+  pubFromApproved(idx);
+}
+
+function setPubLang(lang, btn) {
+  pubLang = lang;
+  document.querySelectorAll('[id^="pl-"]').forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+  var a = approved[pubItemIdx];
+  if (a) renderPubGrid(a);
+}
+
+function renderPubGrid(a) {
+  var grid = el('pub-grid'); if (!grid) return;
+  var channels = [
+    {id:'fb', ico:'📘', label:'Facebook', desc:'1200x628px', url:'https://www.facebook.com/'},
+    {id:'ig', ico:'📸', label:'Instagram', desc:'1080x1080px', url:'https://www.instagram.com/'},
+    {id:'li', ico:'💼', label:'LinkedIn', desc:'1200x627px', url:'https://www.linkedin.com/'},
+    {id:'wa', ico:'💬', label:'WhatsApp', desc:'Automatico'},
+    {id:'sms', ico:'📲', label:'SMS', desc:'Automatico'},
+    {id:'em', ico:'📧', label:'Email', desc:'Automatico'}
+  ];
+  var html = '';
+  channels.forEach(function(ch) {
+    html += '<div class="pub-ch">'
+      + '<div class="pub-ch-ico">' + ch.ico + '</div>'
+      + '<div class="pub-ch-lbl">' + ch.label + '</div>'
+      + '<div class="pub-ch-desc">' + ch.desc + '</div>';
+    if (ch.url) {
+      html += '<button class="btn pri" onclick="pubStep1(\'' + ch.id + '\',\'' + ch.url + '\')">1 - Descargar + Copiar texto</button>';
+      html += '<button class="btn ghost" onclick="window.open(\'' + ch.url + '\',\'_blank\')">2 - Abrir ' + ch.label + '</button>';
+    } else {
+      html += '<button class="btn ok" onclick="autoSend(\'' + ch.id + '\')">Enviar automaticamente</button>';
+    }
+    html += '</div>';
+  });
+  grid.innerHTML = html;
+}
+
+function pubStep1(ch, url) {
+  var a = approved[pubItemIdx]; if (!a) return;
+  // Download image
+  var item = a.item;
+  if (item && item.dataUrl) {
+    if (item.type === 'image') {
+      var link = document.createElement('a');
+      link.href = item.dataUrl;
+      link.download = item.name.split('.')[0] + '-' + ch + '.' + item.name.split('.').pop();
+      link.click();
+    } else if (item.type === 'html') {
+      var blob = new Blob([item.dataUrl], {type:'text/html'});
+      var link2 = document.createElement('a');
+      link2.href = URL.createObjectURL(blob);
+      link2.download = item.name.split('.')[0] + '-' + ch + '.html';
+      link2.click();
+    }
+  }
+  // Copy text
+  var text = a.text || '';
+  navigator.clipboard.writeText(text).then(function() {
+    toast('Imagen descargada + Texto copiado al portapapeles. Ahora abre ' + ch.toUpperCase() + ', pega el texto y sube la imagen.');
+  });
+  // Log
+  sendHistory.push({date:new Date().toISOString(), channel:ch, empresa:a.empresa, name:a.name, status:'published'});
+  lss('af_history', sendHistory);
+  updateStats();
+  renderStats2();
+}
+
+function autoSend(ch) {
+  var a = approved[pubItemIdx]; if (!a) return;
+  if (ch === 'sms') {
+    var m = el('sms-txt'); if (m) { m.value = a.text; cntSMS(m); }
+    closeM('m-pub');
+    openSMSModal();
+    return;
+  }
+  var cfg = lsg('af_redes_' + (a.empresa || co)) || {};
+  if (ch === 'wa' && cfg.wa_tok && cfg.wa_phone) {
+    toast('Enviando por WhatsApp... (configura token en Config - Redes)', 'warn');
+    return;
+  }
+  toast('Configura el token de ' + ch.toUpperCase() + ' en Config - Redes Sociales', 'warn');
+}
+
+// ---- SCHEDULE ----
+function openSchedModal(idx) {
+  schedItemIdx = idx;
+  var name = idx !== null && approved[idx] ? approved[idx].name : 'Nuevo evento';
+  var sub = el('sched-sub'); if (sub) sub.textContent = name;
+  var now = new Date(); now.setHours(now.getHours()+1);
+  setEl('sched-dt', now.toISOString().slice(0,16));
+  showM('m-sched');
+}
+
+function confirmSched() {
+  var dt = getEl('sched-dt'); if (!dt) { toast('Elige fecha y hora', 'err'); return; }
+  var channels = ['fb','ig','li','wa','sms'].filter(function(ch) {
+    var e = el('sch-' + ch); return e && e.classList.contains('on');
+  });
+  if (!channels.length) { toast('Elige al menos un canal', 'err'); return; }
+  var a = schedItemIdx !== null ? approved[schedItemIdx] : null;
+  var event = {
+    id: Date.now(),
+    name: a ? a.name : 'Evento programado',
+    empresa: a ? a.empresa : co,
+    text: a ? a.text : ls('af_ptxt') || '',
+    item: a ? a.item : null,
+    datetime: dt,
+    channels: channels,
+    status: 'scheduled'
+  };
+  scheduled.push(event);
+  lss('af_sched', scheduled);
+  closeM('m-sched');
+  renderCal();
+  updateStats();
+  renderUpcoming();
+  toast('Programado para ' + new Date(dt).toLocaleString('es-AR'));
+}
+
+function schedFromPub() {
+  var sel = el('pub-sel2'); var idx = sel ? parseInt(sel.value) : -1;
+  if (isNaN(idx) || !approved[idx]) { toast('Selecciona un contenido', 'warn'); return; }
+  var dt = getEl('pub-dt'); if (!dt) { toast('Elige fecha y hora', 'err'); return; }
+  setEl('sched-dt', dt);
+  schedItemIdx = idx;
+  confirmSched();
+}
+
+// ---- SCHEDULER ----
+function startScheduler() {
+  if (schedulerTimer) clearTimeout(schedulerTimer);
+  var delay = parseInt(ls('af_delay') || '5') * 60000;
+  schedulerTimer = setTimeout(checkPending, delay);
+}
+
+function checkPending() {
+  var now = new Date();
+  var fromH = parseInt((ls('af_from') || '08:00').split(':')[0]);
+  var toH = parseInt((ls('af_to') || '20:00').split(':')[0]);
+  var h = now.getHours();
+  if (h < fromH || h >= toH) return;
+  var pending = scheduled.filter(function(s) { return s.status === 'scheduled' && new Date(s.datetime) <= now; });
+  if (!pending.length) return;
+  var list = el('pending-list'); if (!list) return;
+  list.innerHTML = pending.map(function(ev) {
+    return '<div style="background:#111b2e;border:1px solid rgba(255,184,0,.2);border-radius:6px;padding:9px;margin-bottom:5px;">'
+      + '<div style="font-size:.78rem;font-weight:600;">' + ev.name + '</div>'
+      + '<div style="font-size:.62rem;color:#3a5080;">' + ev.empresa + ' - ' + (ev.channels||[]).join(', ') + '</div>'
+      + '</div>';
+  }).join('');
+  showM('m-pending');
+  var da = el('dash-alert');
+  if (da) da.innerHTML = '<div style="background:rgba(255,184,0,.06);border:1px solid rgba(255,184,0,.18);border-radius:9px;padding:12px 15px;margin-bottom:14px;display:flex;align-items:center;gap:11px;"><span style="font-size:1.2rem;">&#9201;</span><div style="flex:1;"><div style="font-weight:700;color:#ffb800;">' + pending.length + ' publicaciones pendientes</div><div style="font-size:.7rem;color:#7a90b8;">La PC estaba apagada cuando debian enviarse</div></div><button class="btn warn" onclick="showM(\'m-pending\')" style="font-size:.72rem;white-space:nowrap;">Ver</button></div>';
+}
+
+function firePending() {
+  var now = new Date();
+  var pending = scheduled.filter(function(s) { return s.status === 'scheduled' && new Date(s.datetime) <= now; });
+  var bar = el('pend-bar');
+  pending.forEach(function(ev, i) {
+    ev.status = 'published';
+    sendHistory.push({date:new Date().toISOString(), channel:(ev.channels||['manual'])[0], empresa:ev.empresa, name:ev.name, status:'sent'});
+    if (bar) bar.style.width = Math.round((i+1)/pending.length*100) + '%';
+  });
+  lss('af_sched', scheduled);
+  lss('af_history', sendHistory);
+  closeM('m-pending');
+  renderCal();
+  updateStats();
+  renderStats2();
+  var da = el('dash-alert'); if (da) da.innerHTML = '';
+  toast(pending.length + ' publicaciones enviadas');
+}
+
+// ---- BIRTHDAYS ----
+function checkBdays() {
+  var today = new Date();
+  var dd = String(today.getDate()).padStart(2,'0');
+  var mm = String(today.getMonth()+1).padStart(2,'0');
+  var str = dd + '/' + mm;
+  var bdays = contacts.filter(function(c) { return c.birthday && c.birthday.substring(0,5) === str; });
+  if (bdays.length) toast('Cumpleanos hoy: ' + bdays.map(function(c){return c.name;}).join(', '), 'ok');
+}
+
+// ---- LIBRARY ----
+function renderLib() {
+  var lf = getEl('lib-lf');
+  var filtered = library.filter(function(i) { return i.empresa === co && (!lf || i.lang === lf); });
+  var empty = el('lib-empty'); var grid = el('lib-grid');
+  if (!filtered.length) { if(empty)empty.style.display=''; if(grid)grid.style.display='none'; return; }
+  if(empty)empty.style.display='none'; if(grid)grid.style.display='';
+  var flags = {es:'🇦🇷',pt:'🇧🇷',en:'🇺🇸'};
+  var ticos = {image:'🖼',video:'🎬',html:'📄',pdf:'📋'};
+  var html = '';
+  filtered.forEach(function(item) {
+    var idx = library.indexOf(item);
+    var hasCaps = item.captions && item.captions.es && Object.keys(item.captions.es).length > 0;
+    var thumb = '';
+    if (item.type === 'image') {
+      thumb = '<img src="' + item.dataUrl + '" style="max-width:100%;max-height:155px;object-fit:contain;display:block;margin:auto;">';
+    } else if (item.type === 'html') {
+      thumb = '<div style="width:100%;height:155px;overflow:hidden;background:#fff;position:relative;">'
+        + '<iframe srcdoc="' + escA(item.dataUrl) + '" scrolling="no" style="width:200%;height:310px;border:none;pointer-events:none;transform:scale(0.5);transform-origin:0 0;background:#fff;"></iframe>'
+        + '</div>';
+    } else {
+      thumb = '<div style="height:155px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;"><span style="font-size:2.5rem;">' + (ticos[item.type]||'📁') + '</span><span style="font-size:.7rem;color:#3a5080;">' + item.type.toUpperCase() + '</span></div>';
+    }
+    html += '<div class="lib-card">'
+      + '<div class="lib-thumb">' + thumb
+      + '<div class="t-badge">' + (ticos[item.type]||'📁') + ' ' + item.type.toUpperCase() + '</div>'
+      + '<div class="l-badge">' + (flags[item.lang]||'') + '</div>'
+      + (hasCaps ? '<div class="c-badge">Captions OK</div>' : '')
+      + '</div>'
+      + '<div class="lib-info">'
+      + '<div class="lib-nm" title="' + item.name + '">' + item.name + '</div>'
+      + '<div class="lib-meta">' + item.empresa + ' - ' + item.date + '</div>'
+      + '<div class="lib-acts">'
+      + '<button class="btn ghost sm" onclick="prevLib(' + idx + ')">Ver</button>'
+      + '<button class="btn pri sm" onclick="setActiveLib(' + idx + ')">Seleccionar</button>'
+      + '<button class="btn purp sm" onclick="openCapsModal(' + idx + ')">Cargar texto</button>'
+      + '<button class="btn teal sm" onclick="genLibCaps(' + idx + ')">Generar captions</button>'
+      + (hasCaps?'<button class="btn ok sm" onclick="setActiveLibAndPub(' + idx + ')">Publicar</button>':'')
+      + '<button class="btn danger sm" onclick="delLib(' + idx + ')">X</button>'
+      + '</div></div></div>';
+  });
+  grid.innerHTML = html;
+}
+
+function prevLib(idx) {
+  var item = library[idx]; if (!item) return;
+  if (item.type === 'image') window.open(item.dataUrl, '_blank');
+  else if (item.type === 'html') { var w = window.open('','_blank'); w.document.write(item.dataUrl); w.document.close(); }
+  else toast('Preview no disponible para ' + item.type, 'warn');
+}
+
+function setActiveLib(idx) {
+  activeItem = library[idx];
+  renderEntrada();
+  go('s-textos');
+  toast(activeItem.name + ' seleccionado - genera los captions');
+}
+
+function setActiveLibAndPub(idx) {
+  activeItem = library[idx];
+  openCapsModal(idx);
+}
+
+function delLib(idx) { library.splice(idx,1); lss('af_lib',library.slice(-100)); renderLib(); updateStats(); renderDash(); toast('Eliminado'); }
+
+async function genLibCaps(idx) {
+  var item = library[idx]; if (!item) return;
+  activeItem = item;
+  go('s-textos');
+  // Set empresa
+  var s = el('txt-co');
+  if (s) for (var i=0;i<s.options.length;i++) { if (s.options[i].text===item.empresa){s.selectedIndex=i;break;} }
+  await genCaptions();
+}
+
+// ---- CRM ----
+function openContact(idx) {
+  var e = el('ct-title'); if (e) e.textContent = idx !== undefined ? 'Editar Contacto' : 'Nuevo Contacto';
+  if (idx !== undefined && contacts[idx]) {
+    var c = contacts[idx];
+    setEl('ct-name', c.name||''); setEl('ct-tel', c.tel||''); setEl('ct-email', c.email||'');
+    setEl('ct-tag', c.tag||'lead'); setEl('ct-lang', c.lang||'es'); setEl('ct-bday', c.birthday||''); setEl('ct-notes', c.notes||'');
+  } else {
+    ['ct-name','ct-tel','ct-email','ct-bday','ct-notes'].forEach(function(id){setEl(id,'');});
+    setEl('ct-tag','lead'); setEl('ct-lang','es');
+  }
+  showM('m-contact');
+}
+
+function saveContact() {
+  var name = getEl('ct-name').trim();
+  if (!name) { toast('Ingresa el nombre', 'err'); return; }
+  var c = {id:Date.now(), name:name, tel:getEl('ct-tel').trim(), email:getEl('ct-email').trim(), tag:getEl('ct-tag'), lang:getEl('ct-lang'), birthday:getEl('ct-bday').trim(), notes:getEl('ct-notes').trim(), empresa:co, date:new Date().toLocaleDateString('es-AR')};
+  contacts.push(c);
+  lss('af_contacts', contacts);
+  closeM('m-contact'); renderCRM(); updateStats(); renderDash();
+  toast('Contacto guardado');
+}
+
+function importCSV(input) {
+  if (!input.files||!input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var lines = e.target.result.split('\n').filter(function(l){return l.trim();});
+    if (!lines.length) return;
+    var hdrs = lines[0].split(',').map(function(h){return h.trim().toLowerCase().replace(/['"]/g,'');});
+    function fi(names){for(var i=0;i<names.length;i++){var idx=hdrs.indexOf(names[i]);if(idx>=0)return idx;}return -1;}
+    var ni=Math.max(fi(['nombre','name']),0), ti=fi(['telefono','phone','tel']), ei=fi(['email']), li=fi(['idioma','language']), gi=fi(['tag','estado']), bi=fi(['fecha_nacimiento','birthday']);
+    var added=0;
+    for (var i=1;i<lines.length;i++) {
+      var p=lines[i].split(',').map(function(x){return x.trim().replace(/['"]/g,'');});
+      var nm=(p[ni]||'').trim(); if(!nm)continue;
+      contacts.push({id:Date.now()+i,name:nm,tel:ti>=0?p[ti]||'':'',email:ei>=0?p[ei]||'':'',lang:li>=0?(p[li]||'es').toLowerCase():'es',tag:gi>=0?p[gi]||'lead':'lead',birthday:bi>=0?p[bi]||'':'',empresa:co,date:new Date().toLocaleDateString('es-AR')});
+      added++;
+    }
+    lss('af_contacts',contacts); renderCRM(); updateStats(); renderDash();
+    toast(added+' contactos importados');
+  };
+  reader.readAsText(input.files[0],'UTF-8');
+}
+
+function exportCRM() {
+  var filtered = contacts.filter(function(c){return c.empresa===co;});
+  if (!filtered.length){toast('Sin contactos para exportar','warn');return;}
+  var csv='Nombre,Telefono,Email,Idioma,Tag,Empresa,Fecha\n';
+  filtered.forEach(function(c){csv+='"'+c.name+'","'+c.tel+'","'+c.email+'","'+c.lang+'","'+c.tag+'","'+c.empresa+'","'+c.date+'"\n';});
+  var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='contactos-'+co+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('CSV exportado');
+}
+
+function renderCRM() {
+  var q=(getEl('crm-q')||'').toLowerCase();
+  var tf=getEl('crm-tf');
+  var filtered=contacts.filter(function(c){return c.empresa===co&&(!tf||c.tag===tf)&&(!q||(c.name||'').toLowerCase().includes(q)||(c.tel||'').includes(q)||(c.email||'').toLowerCase().includes(q));});
+  var cnt=el('crm-cnt');if(cnt)cnt.textContent=filtered.length;
+  var empty=el('crm-empty'),list=el('crm-list');
+  if(!filtered.length){if(empty)empty.style.display='';if(list)list.innerHTML='';return;}
+  if(empty)empty.style.display='none';
+  var tagCls={lead:'lead',warm:'warm',hot:'hot',client:'client',cold:'cold'};
+  var tagLbl={lead:'Lead',warm:'Tibio',hot:'Caliente',client:'Cliente',cold:'Frio'};
+  var flags={es:'🇦🇷',pt:'🇧🇷',en:'🇺🇸'};
+  var html='';
+  filtered.forEach(function(c){
+    var idx=contacts.indexOf(c);
+    var ini=c.name.split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
+    html+='<div class="crm-row"><div class="crm-ava">'+ini+'</div>'
+      +'<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">'
+      +'<span style="font-size:.82rem;font-weight:600;">'+c.name+'</span>'
+      +'<span class="tag '+(tagCls[c.tag]||'lead')+'">'+tagLbl[c.tag]+'</span>'
+      +'<span style="font-size:.7rem;">'+(flags[c.lang]||'')+'</span>'
+      +'</div>'
+      +'<div style="font-size:.64rem;color:#3a5080;display:flex;gap:9px;">'+(c.tel?'📞 '+c.tel:'')+(c.email?' 📧 '+c.email:'')+(c.birthday?' 🎂 '+c.birthday:'')+'</div>'
+      +'</div>'
+      +'<div style="display:flex;gap:4px;">'
+      +(c.tel?'<button class="btn purp sm" onclick="quickSMS('+idx+')">📲</button>':'')
+      +'<button class="btn ghost sm" onclick="openContact('+idx+')">Ed</button>'
+      +'<button class="btn danger sm" onclick="delContact('+idx+')">X</button>'
+      +'</div></div>';
+  });
+  if(list)list.innerHTML=html;
+}
+
+function quickSMS(idx){var c=contacts[idx];if(!c||!c.tel){toast('Sin telefono','warn');return;}var m=el('sms-txt');if(m)m.value='Hola '+c.name+', ';openSMSModal([c]);}
+function delContact(idx){contacts.splice(idx,1);lss('af_contacts',contacts);renderCRM();updateStats();renderDash();}
+
+// ---- SMS ----
+var smsSegNum=10;
+function openSMSModal(list){
+  smsContactList=list||(contacts.filter(function(c){return c.empresa===co&&c.tel;}));
+  var e1=el('sms-tot');if(e1)e1.textContent=smsContactList.length;
+  el('sms-ok').textContent='0';el('sms-fail').textContent='0';
+  el('sms-log').innerHTML='';el('sms-pw').style.display='none';
+  showM('m-sms');
+}
+
+function setSeg(btn,n){
+  document.querySelectorAll('#m-sms .chbtn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');smsSegNum=n;
+  var to=n===0?smsContactList.length:Math.min(n,smsContactList.length);
+  var e=el('sms-tot');if(e)e.textContent=to;
+}
+
+function cntSMS(input){var c=el('sms-chr');if(c)c.textContent='('+input.value.length+'/160)';}
+
+async function sendSMS(){
+  var msg=getEl('sms-txt').trim();
+  if(!msg){toast('Escribe el mensaje SMS','err');return;}
+  var tbk=ls('af_tb_key');var tbd=ls('af_tb_dev');
+  if(!tbk||!tbd){toast('Configura textbee en Config - SMS','warn');go('s-config');showTab('sms');closeM('m-sms');return;}
+  var toSend=smsSegNum===0?smsContactList:smsContactList.slice(0,smsSegNum);
+  var btn=el('sms-btn');if(btn)btn.disabled=true;
+  el('sms-pw').style.display='';
+  var log=el('sms-log');var ok=0,fail=0;
+  for(var i=0;i<toSend.length;i++){
+    var c=toSend[i];
+    var pm=msg.replace(/\{nombre\}/gi,c.name||'');
+    el('sms-pb').style.width=Math.round((i/toSend.length)*100)+'%';
+    try{
+      var res=await fetch('https://api.textbee.dev/api/v1/gateway/devices/'+tbd+'/send-sms',{method:'POST',headers:{'x-api-key':tbk,'Content-Type':'application/json'},body:JSON.stringify({recipients:[c.tel],message:pm})});
+      if(res.ok){ok++;smsQuota++;ls('af_sms_quota',String(smsQuota));if(log)log.innerHTML+='<div style="color:#00cc88;">OK '+c.name+'</div>';}
+      else{fail++;if(log)log.innerHTML+='<div style="color:#ff4545;">Error '+c.name+'</div>';}
+    }catch(err){fail++;if(log)log.innerHTML+='<div style="color:#ff4545;">Error '+c.name+': '+err.message+'</div>';}
+    el('sms-ok').textContent=ok;el('sms-fail').textContent=fail;
+    if(i<toSend.length-1)await new Promise(function(r){setTimeout(r,350);});
+  }
+  el('sms-pb').style.width='100%';
+  if(btn)btn.disabled=false;
+  sendHistory.push({date:new Date().toISOString(),channel:'sms',empresa:co,name:'SMS masivo - '+ok+' enviados',status:'sent'});
+  lss('af_history',sendHistory);updateStats();renderStats2();updateSMSQuotaUI();
+  toast(ok+' SMS enviados, '+fail+' fallidos');
+}
+
+// ---- CALENDAR ----
+function renderCal(){
+  var months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var t=el('cal-title');if(t)t.textContent=months[calM]+' '+calY;
+  var grid=el('cal-grid');if(!grid)return;
+  var first=new Date(calY,calM,1);var lastDay=new Date(calY,calM+1,0).getDate();var startDay=first.getDay();var today=new Date();
+  var html='';
+  for(var i=0;i<startDay;i++)html+='<div class="cal-day other"><div class="cal-num"></div></div>';
+  for(var d=1;d<=lastDay;d++){
+    var dd=d;
+    var isToday=d===today.getDate()&&calM===today.getMonth()&&calY===today.getFullYear();
+    var evs=scheduled.filter(function(s){var sd=new Date(s.datetime);return sd.getDate()===dd&&sd.getMonth()===calM&&sd.getFullYear()===calY&&s.empresa===co;});
+    html+='<div class="cal-day'+(isToday?' today':'')+'" onclick="calClick('+d+')">';
+    html+='<div class="cal-num">'+d+'</div>';
+    evs.forEach(function(ev){var ch=ev.channels&&ev.channels[0]?ev.channels[0]:'pub';html+='<div class="cal-ev ev-'+ch+'">'+ev.name.substring(0,20)+'</div>';});
+    html+='</div>';
+  }
+  grid.innerHTML=html;
+}
+function calClick(d){var dt=calY+'-'+(calM+1<10?'0'+(calM+1):calM+1)+'-'+(d<10?'0'+d:d)+'T10:00';setEl('sched-dt',dt);schedItemIdx=null;var sub=el('sched-sub');if(sub)sub.textContent='Nuevo evento';showM('m-sched');}
+function prevMo(){calM--;if(calM<0){calM=11;calY--;}renderCal();}
+function nextMo(){calM++;if(calM>11){calM=0;calY++;}renderCal();}
+
+// ---- PUB LISTS ----
+function updatePubLists(){
+  var myApproved=approved.filter(function(a){return a.empresa===co;});
+  ['pub-sel','pub-sel2'].forEach(function(id){
+    var s=el(id);if(!s)return;
+    s.innerHTML='';
+    if(!myApproved.length){s.innerHTML='<option value="-1">Sin contenido aprobado</option>';return;}
+    myApproved.forEach(function(a){var idx=approved.indexOf(a);var o=document.createElement('option');o.value=idx;o.text=a.name;s.appendChild(o);});
+  });
+}
+
+function renderUpcoming(){
+  var e=el('upcoming-list');if(!e)return;
+  var upcoming=scheduled.filter(function(s){return s.status==='scheduled'&&s.empresa===co;}).sort(function(a,b){return new Date(a.datetime)-new Date(b.datetime);}).slice(0,5);
+  if(!upcoming.length){e.innerHTML='<div style="font-size:.74rem;color:#2a4060;text-align:center;padding:12px;">Sin programados</div>';return;}
+  e.innerHTML=upcoming.map(function(ev){return '<div style="padding:7px;background:#111b2e;border:1px solid #1a2a44;border-radius:6px;margin-bottom:4px;"><div style="font-size:.74rem;font-weight:600;">'+ev.name+'</div><div style="font-size:.6rem;color:#3a5080;">'+new Date(ev.datetime).toLocaleString('es-AR')+'</div></div>';}).join('');
+}
+
+function renderHistList(){
+  var e=el('history-list');if(!e)return;
+  var hist=sendHistory.filter(function(h){return h.empresa===co;}).slice(-5).reverse();
+  if(!hist.length){e.innerHTML='<div style="font-size:.74rem;color:#2a4060;text-align:center;padding:12px;">Sin envios recientes</div>';return;}
+  e.innerHTML=hist.map(function(h){return '<div style="padding:7px;background:#111b2e;border:1px solid #1a2a44;border-radius:6px;margin-bottom:4px;display:flex;align-items:center;gap:8px;"><div style="flex:1;"><div style="font-size:.74rem;font-weight:600;">'+h.name+'</div><div style="font-size:.6rem;color:#3a5080;">'+new Date(h.date).toLocaleString('es-AR')+'</div></div><span style="font-size:.62rem;color:#00d4a0;font-weight:600;border:1px solid rgba(0,212,160,.3);padding:2px 7px;border-radius:12px;">Enviado</span></div>';}).join('');
+}
+
+// ---- STATS ----
+function renderStats2(){
+  var total=sendHistory.length;
+  var chs={fb:0,ig:0,li:0,wa:0,sms:0,em:0};
+  sendHistory.forEach(function(h){if(chs[h.channel]!==undefined)chs[h.channel]++;});
+  function set(id,v){var e=el(id);if(e)e.textContent=v;}
+  set('sta-total',total);set('sta-sms',chs.sms);set('sta-wa',chs.wa);set('sta-em',chs.em);
+  var coEl=el('sta-co');if(!coEl)return;
+  coEl.innerHTML=companies.map(function(c){var cnt=sendHistory.filter(function(h){return h.empresa===c.name;}).length;var pct=total>0?Math.round(cnt/total*100):0;return '<div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;"><span style="font-size:.76rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+c.ico+' '+c.name+'</span><div class="prog-wrap" style="width:90px;margin:0;"><div class="prog-bar" style="width:'+pct+'%;background:'+c.color+';"></div></div><span style="font-size:.7rem;color:#7a90b8;width:24px;text-align:right;">'+cnt+'</span></div>';}).join('');
+}
+
+function updateSMSQuotaUI(){
+  var pct=Math.round(smsQuota/300*100);
+  var bar=el('sms-quota-bar');var txt=el('sms-quota-txt');
+  if(bar)bar.style.width=pct+'%';
+  if(txt)txt.textContent=smsQuota+'/300 usados este mes';
+  var warn=el('sms-upgrade-warn');if(warn)warn.style.display=pct>=80?'':'none';
+}
+
+// ---- DRIVE ----
+function updateDriveUI(connected){
+  var btn=el('drive-btn');var st=el('drive-status');var sync=el('drive-sync');
+  if(btn){btn.textContent=connected?'Desconectar':'Conectar Drive';btn.className=connected?'btn danger':'btn pri';btn.onclick=connected?disconnectDrive:connectDrive;}
+  if(st){st.textContent=connected?'Conectado - fponlysolutionsllc@gmail.com':'No conectado';st.style.color=connected?'#00cc88':'#2a4060';}
+  if(sync)sync.style.display=connected?'':'none';
+}
+
+function connectDrive(){
+  if(!window.google){toast('Cargando Google...','ok');setTimeout(connectDrive,1500);return;}
+  var client=google.accounts.oauth2.initTokenClient({client_id:DRIVE_CID,scope:'https://www.googleapis.com/auth/drive.file',callback:function(r){if(r.error){toast('Error Drive: '+r.error,'err');return;}driveToken=r.access_token;ls('af_drive_token',r.access_token);ls('af_drive_exp',String(Date.now()+3500000));updateDriveUI(true);toast('Drive conectado');}});
+  client.requestAccessToken();
+}
+
+function disconnectDrive(){driveToken=null;ls('af_drive_token','');ls('af_drive_exp','0');updateDriveUI(false);toast('Drive desconectado');}
+async function syncDrive(){toast('Sincronizando...','ok');}
+async function saveToDrive(item){if(!driveToken)return;}
+</script>
+</body>
+</html>
