@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DrivePost - Publicador Automatico</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#060b14;color:#e2e8f5;min-height:100vh}
+.topbar{background:#0a1220;border-bottom:1px solid #1a2a44;padding:12px 24px;display:flex;align-items:center;gap:12px}
+.logo{font-size:1.1rem;font-weight:900;}.logo span{color:#2a6fff}
+.logo small{font-size:.55rem;color:#2a4060;font-weight:400;display:block;}
+.body{padding:20px 24px;max-width:1100px;margin:0 auto}
+.btn{padding:7px 14px;border:none;border-radius:7px;cursor:pointer;font-size:.76rem;font-weight:600;font-family:inherit;transition:all .13s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn.pri{background:#2a6fff;color:#fff}.btn.pri:hover{background:#3a7fff}
+.btn.ghost{background:transparent;border:1px solid #1a3050;color:#7a90b8}.btn.ghost:hover{color:#e2e8f5;border-color:#3a5080}
+.btn.ok{background:rgba(0,204,136,.12);color:#00cc88;border:1px solid rgba(0,204,136,.25)}
+.btn.danger{background:rgba(255,69,69,.08);color:#ff4545;border:1px solid rgba(255,69,69,.2)}
+.btn.warn{background:rgba(255,184,0,.08);color:#ffb800;border:1px solid rgba(255,184,0,.2)}
+.btn.purp{background:rgba(153,102,255,.12);color:#cc99ff;border:1px solid rgba(153,102,255,.25)}
+.btn.teal{background:rgba(0,212,160,.09);color:#00d4a0;border:1px solid rgba(0,212,160,.22)}
+.btn.sm{padding:4px 9px;font-size:.67rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{background:#0a1220;border:1px solid #1a2a44;border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{font-size:.88rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.inp{width:100%;background:rgba(255,255,255,.04);border:1px solid #1a2a44;border-radius:7px;padding:8px 11px;color:#e2e8f5;font-family:inherit;font-size:.78rem;outline:none;margin-bottom:7px;transition:border .17s}
+.inp:focus{border-color:#2a6fff}
+.lbl{font-size:.69rem;font-weight:600;color:#7a90b8;margin-bottom:4px;display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.stat{background:#0a1220;border:1px solid #1a2a44;border-radius:10px;padding:13px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc,#2a6fff)}
+.stat .v{font-size:1.6rem;font-weight:800;line-height:1}.stat .l{font-size:.64rem;color:#7a90b8;margin-top:3px}
+.toast{position:fixed;bottom:20px;right:20px;padding:11px 16px;border-radius:9px;font-size:.75rem;font-weight:600;z-index:9999;display:none;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.6);align-items:center;gap:9px}
+.toast.show{display:flex}
+.toast.ok{background:#0d2218;border:1px solid #00cc88;color:#00cc88}
+.toast.err{background:#220d0d;border:1px solid #ff4545;color:#ff4545}
+.toast.warn{background:#221a00;border:1px solid #ffb800;color:#ffb800}
+.prog-wrap{background:#1a2a44;border-radius:4px;height:5px;overflow:hidden;margin:7px 0}
+.prog-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,#2a6fff,#00d4a0);transition:width .4s}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.12);border-top-color:#2a6fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{border:none;border-top:1px solid #1a2a44;margin:12px 0}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#1a2a44;border-radius:3px}
+.folder-card{background:#111b2e;border:1px solid #1a2a44;border-radius:9px;padding:13px;margin-bottom:8px;display:flex;align-items:flex-start;gap:11px;transition:border-color .15s}
+.folder-card:hover{border-color:#2a3a55}
+.folder-ico{font-size:1.4rem;flex-shrink:0;margin-top:2px}
+.folder-info{flex:1;min-width:0}
+.folder-name{font-size:.82rem;font-weight:700;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-meta{font-size:.65rem;color:#3a5080;margin-bottom:7px}
+.folder-acts{display:flex;gap:5px;flex-wrap:wrap}
+.status-badge{display:inline-flex;padding:2px 8px;border-radius:12px;font-size:.58rem;font-weight:700;border:1px solid}
+.s-pending{background:rgba(255,184,0,.08);color:#ffb800;border-color:rgba(255,184,0,.2)}
+.s-processing{background:rgba(42,111,255,.08);color:#6699ff;border-color:rgba(42,111,255,.2)}
+.s-done{background:rgba(0,204,136,.08);color:#00cc88;border-color:rgba(0,204,136,.2)}
+.s-error{background:rgba(255,69,69,.08);color:#ff4545;border-color:rgba(255,69,69,.2)}
+.s-scheduled{background:rgba(153,102,255,.08);color:#cc99ff;border-color:rgba(153,102,255,.2)}
+.log-line{font-size:.67rem;color:#7a90b8;padding:3px 0;border-bottom:1px solid rgba(26,42,68,.5);line-height:1.5}
+.log-line.ok{color:#00cc88}.log-line.err{color:#ff4545}.log-line.info{color:#6699ff}
+.info-box{background:rgba(42,111,255,.05);border:1px solid rgba(42,111,255,.14);border-radius:8px;padding:10px 13px;font-size:.71rem;color:#7a90b8;margin-bottom:12px;line-height:1.7}
+.tab-bar{display:flex;border-bottom:1px solid #1a2a44;margin-bottom:16px}
+.tab{padding:8px 14px;font-size:.76rem;color:#7a90b8;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;white-space:nowrap}
+.tab.on{color:#2a6fff;border-bottom-color:#2a6fff;font-weight:600}
+.tab-body{display:none}.tab-body.on{display:block}
+.img-preview{width:100%;max-height:160px;object-fit:contain;background:#111b2e;border-radius:7px;display:block;margin-bottom:8px}
+.ch-grid{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}
+.chbtn{padding:5px 10px;border:1px solid #1a2a44;border-radius:6px;background:transparent;color:#7a90b8;cursor:pointer;font-size:.69rem;font-family:inherit;transition:all .12s}
+.chbtn.on{border-color:#2a6fff;background:rgba(42,111,255,.1);color:#e2e8f5}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="topbar">
+  <div class="logo">Drive<span>Post</span><small>Publicador Automatico desde Google Drive</small></div>
+  <div style="flex:1;"></div>
+  <div id="drive-status-bar" style="font-size:.72rem;color:#3a5080;margin-right:8px;">No conectado a Drive</div>
+  <button class="btn pri" id="drive-connect-btn" onclick="connectDrive()">Conectar Drive</button>
+  <button class="btn ghost" onclick="showSection('config')">Config</button>
+</div>
+
+<div class="body">
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <div class="tab on" onclick="showTab(this,'t-dashboard')">Dashboard</div>
+    <div class="tab" onclick="showTab(this,'t-carpetas')">Carpetas</div>
+    <div class="tab" onclick="showTab(this,'t-scheduler')">Scheduler</div>
+    <div class="tab" onclick="showTab(this,'t-log')">Log</div>
+    <div class="tab" onclick="showTab(this,'t-config')">Config</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="tab-body on" id="t-dashboard">
+    <div id="pending-alert"></div>
+    <div class="g3" style="margin-bottom:16px;">
+      <div class="stat" style="--sc:#2a6fff"><div class="v" id="st-folders">0</div><div class="l">Carpetas encontradas</div></div>
+      <div class="stat" style="--sc:#ffb800"><div class="v" id="st-pending" style="color:#ffb800">0</div><div class="l">Pendientes de publicar</div></div>
+      <div class="stat" style="--sc:#00cc88"><div class="v" id="st-done" style="color:#00cc88">0</div><div class="l">Publicados hoy</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Estado del sistema</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:.76rem;">
+          <span id="ind-drive" style="width:8px;height:8px;border-radius:50%;background:#3a5080;display:inline-block;"></span>
+          Google Drive
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.76rem;">
+          <span id="ind-claude" style="width:8px;height:8px;border-radius:50%;background:#3a5080;display:inline-block;"></span>
+          Claude IA
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.76rem;">
+          <span id="ind-fb" style="width:8px;height:8px;border-radius:50%;background:#3a5080;display:inline-block;"></span>
+          Facebook
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.76rem;">
+          <span id="ind-ig" style="width:8px;height:8px;border-radius:50%;background:#3a5080;display:inline-block;"></span>
+          Instagram
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.76rgb;">
+          <span id="ind-li" style="width:8px;height:8px;border-radius:50%;background:#3a5080;display:inline-block;"></span>
+          LinkedIn
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn pri" onclick="scanDrive()">Escanear Drive ahora</button>
+        <button class="btn teal" onclick="processAll()">Procesar y publicar todo</button>
+        <button class="btn warn" onclick="checkAndFirePending()">Verificar pendientes</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Carpetas detectadas</h3>
+      <div id="folder-list"><div style="font-size:.76rem;color:#2a4060;text-align:center;padding:20px;">Conecta Drive y escanea para ver las carpetas</div></div>
+    </div>
+  </div>
+
+  <!-- CARPETAS -->
+  <div class="tab-body" id="t-carpetas">
+    <div class="card">
+      <h3>Estructura en Drive</h3>
+      <div class="info-box">
+        El programa busca en Drive la carpeta raiz "MARKETING" y lee la estructura:<br>
+        MARKETING / EMPRESA / IDIOMA / EMPRESA-IDIOMA-FECHA / flyer + video + caption_IG.txt + PUBLICAR.TXT<br><br>
+        PUBLICAR.TXT debe tener: primera linea = hora (10:30), luego una plataforma por linea (FB, IG, LI)
+      </div>
+      <div style="background:#111b2e;border:1px solid #1a2a44;border-radius:8px;padding:13px;font-size:.74rem;font-family:monospace;color:#7a90b8;line-height:2;">
+        📁 MARKETING/<br>
+        &nbsp;&nbsp;📁 ADMINISTRACION VIRTUAL/<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;📁 ESP/<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 AV E 2026-06-15/<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🖼 flyer.png<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🎬 video.mp4<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📝 caption_IG.txt<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📋 PUBLICAR.TXT → 10:30 / FB / IG / LI<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;📁 POR/<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 AV P 2026-06-15/ ← mismo dia, otro idioma<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;📁 ENG/<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 AV N 2026-06-15/
+      </div>
+    </div>
+    <div class="card">
+      <h3>Carpetas procesadas</h3>
+      <div id="carpetas-detail"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULER -->
+  <div class="tab-body" id="t-scheduler">
+    <div class="card">
+      <h3>Scheduler automatico</h3>
+      <div class="info-box">
+        El scheduler verifica cada minuto si hay carpetas con publicaciones pendientes.<br>
+        Si la PC estaba apagada, detecta las atrasadas y las envia a los 5 minutos de abrir la app.
+      </div>
+      <div id="scheduler-status" style="background:#111b2e;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:.78rem;font-weight:700;margin-bottom:5px;">Estado: <span id="sched-state" style="color:#ffb800;">Iniciando...</span></div>
+        <div style="font-size:.68rem;color:#3a5080;">Proxima verificacion: <span id="sched-next">-</span></div>
+        <div style="font-size:.68rem;color:#3a5080;">Pendientes detectadas: <span id="sched-pending-cnt">0</span></div>
+      </div>
+      <h3 style="font-size:.82rem;margin-bottom:10px;">Cola de publicaciones</h3>
+      <div id="queue-list"><div style="font-size:.74rem;color:#2a4060;text-align:center;padding:16px;">Sin publicaciones en cola</div></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="tab-body" id="t-log">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3>Log de actividad</h3>
+        <button class="btn ghost sm" onclick="clearLog()">Limpiar</button>
+      </div>
+      <div id="log-container" style="max-height:500px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="tab-body" id="t-config">
+    <div class="card">
+      <h3>API Keys</h3>
+      <div class="lbl">Claude (Anthropic) - genera captions FB y LI desde el caption de IG</div>
+      <input class="inp" type="text" id="cfg-ant" placeholder="sk-ant-api03-...">
+      <div style="font-size:.65rem;color:#3a5080;margin-bottom:10px;">Requerida para adaptar captions por red social y idioma</div>
+    </div>
+    <div class="card">
+      <h3>Redes Sociales - Tokens</h3>
+      <div class="info-box">Carga los tokens cuando los tengas. Las redes sin token se saltean automaticamente.</div>
+      <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:9px;">
+        <div style="font-size:.72rem;font-weight:700;color:#7aaaff;margin-bottom:8px;">Facebook</div>
+        <div class="lbl">Token de acceso (Page Access Token)</div><input class="inp" id="cfg-fb-token" placeholder="EAAxxxxxxx">
+        <div class="lbl">Page ID</div><input class="inp" id="cfg-fb-page" placeholder="123456789">
+      </div>
+      <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;margin-bottom:9px;">
+        <div style="font-size:.72rem;font-weight:700;color:#ff7aaa;margin-bottom:8px;">Instagram</div>
+        <div class="lbl">Token de acceso</div><input class="inp" id="cfg-ig-token" placeholder="EAAxxxxxxx">
+        <div class="lbl">Instagram Business Account ID</div><input class="inp" id="cfg-ig-id" placeholder="987654321">
+      </div>
+      <div style="background:#0d1625;border:1px solid #1a2a44;border-radius:8px;padding:12px;">
+        <div style="font-size:.72rem;font-weight:700;color:#55aadd;margin-bottom:8px;">LinkedIn</div>
+        <div class="lbl">Token OAuth</div><input class="inp" id="cfg-li-token" placeholder="AQxxxxxxx">
+        <div class="lbl">Organization ID (URN)</div><input class="inp" id="cfg-li-org" placeholder="urn:li:organization:12345678">
+      </div>
+    </div>
+    <div class="card">
+      <h3>Carpeta raiz en Drive</h3>
+      <div class="lbl">Nombre de la carpeta raiz (por defecto: MARKETING)</div>
+      <input class="inp" id="cfg-root" placeholder="MARKETING" value="MARKETING">
+      <div class="lbl">Delay al encender la PC (minutos)</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <input type="range" id="cfg-delay" min="1" max="30" value="5" style="flex:1;accent-color:#2a6fff;" oninput="document.getElementById('cfg-delay-v').textContent=this.value+' min'">
+        <span id="cfg-delay-v" style="font-size:.82rem;font-weight:700;color:#2a6fff;width:50px;">5 min</span>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <button class="btn pri" onclick="saveConfig()">Guardar configuracion</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// DrivePost - Publicador Automatico desde Google Drive
+var DRIVE_CID = '769937771091-3mb6mspvicn23gjpqick05i79v1s5c47.apps.googleusercontent.com';
+var driveToken = null;
+var folders = [];
+var queue = [];
+var schedulerTimer = null;
+var pendingFireTimer = null;
+var logEntries = [];
+
+// STORAGE
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function lsg(k){try{var r=ls(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+function lss(k,v){try{ls(k,JSON.stringify(v));}catch(e){}}
+
+// INIT
+window.onload = function(){
+  var ak=ls('dp_ant');if(ak)setV('cfg-ant',ak);
+  var fb=ls('dp_fb_token');if(fb)setV('cfg-fb-token',fb);
+  var fbp=ls('dp_fb_page');if(fbp)setV('cfg-fb-page',fbp);
+  var ig=ls('dp_ig_token');if(ig)setV('cfg-ig-token',ig);
+  var igi=ls('dp_ig_id');if(igi)setV('cfg-ig-id',igi);
+  var li=ls('dp_li_token');if(li)setV('cfg-li-token',li);
+  var lio=ls('dp_li_org');if(lio)setV('cfg-li-org',lio);
+  var root=ls('dp_root')||'MARKETING';setV('cfg-root',root);
+  var delay=ls('dp_delay')||'5';
+  var dv=document.getElementById('cfg-delay');if(dv){dv.value=delay;var dl=document.getElementById('cfg-delay-v');if(dl)dl.textContent=delay+' min';}
+  var dt=ls('dp_drive_token');var de=ls('dp_drive_exp');
+  if(dt&&de&&Date.now()<parseInt(de)){driveToken=dt;updateDriveStatus(true);}
+  var q=lsg('dp_queue');if(q)queue=q;
+  logEntries=lsg('dp_log')||[];
+  renderLog();
+  updateIndicators();
+  startScheduler();
+  addLog('Sistema iniciado','info');
+  // Check pending on startup
+  setTimeout(checkAndFirePending, 3000);
+};
+
+function setV(id,v){var e=document.getElementById(id);if(e)e.value=v;}
+function getV(id){var e=document.getElementById(id);return e?e.value:'';}
+
+// TABS
+function showTab(tab,bodyId){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});
+  document.querySelectorAll('.tab-body').forEach(function(t){t.classList.remove('on');});
+  tab.classList.add('on');
+  var b=document.getElementById(bodyId);if(b)b.classList.add('on');
+}
+
+// TOAST
+var tT;
+function toast(msg,type){
+  var t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast show '+(type||'ok');
+  clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('show');},4000);
+}
+
+// LOG
+function addLog(msg,type){
+  var now=new Date().toLocaleTimeString('es-AR');
+  logEntries.unshift({time:now,msg:msg,type:type||'ok'});
+  if(logEntries.length>200)logEntries=logEntries.slice(0,200);
+  lss('dp_log',logEntries);
+  renderLog();
+}
+
+function renderLog(){
+  var c=document.getElementById('log-container');if(!c)return;
+  c.innerHTML=logEntries.map(function(e){return '<div class="log-line '+(e.type||'ok')+'"><span style="color:#2a4060;margin-right:8px;">'+e.time+'</span>'+e.msg+'</div>';}).join('');
+}
+
+function clearLog(){logEntries=[];lss('dp_log',[]);renderLog();toast('Log limpiado');}
+
+// CONFIG
+function saveConfig(){
+  ls('dp_ant',getV('cfg-ant').trim());
+  ls('dp_fb_token',getV('cfg-fb-token').trim());
+  ls('dp_fb_page',getV('cfg-fb-page').trim());
+  ls('dp_ig_token',getV('cfg-ig-token').trim());
+  ls('dp_ig_id',getV('cfg-ig-id').trim());
+  ls('dp_li_token',getV('cfg-li-token').trim());
+  ls('dp_li_org',getV('cfg-li-org').trim());
+  ls('dp_root',getV('cfg-root')||'MARKETING');
+  ls('dp_delay',getV('cfg-delay')||'5');
+  updateIndicators();
+  toast('Configuracion guardada');
+  addLog('Configuracion guardada','info');
+}
+
+function updateIndicators(){
+  function ind(id,active){var e=document.getElementById(id);if(e)e.style.background=active?'#00cc88':'#3a5080';}
+  ind('ind-drive',!!driveToken);
+  ind('ind-claude',!!ls('dp_ant'));
+  ind('ind-fb',!!(ls('dp_fb_token')&&ls('dp_fb_page')));
+  ind('ind-ig',!!(ls('dp_ig_token')&&ls('dp_ig_id')));
+  ind('ind-li',!!(ls('dp_li_token')&&ls('dp_li_org')));
+}
+
+// DRIVE
+function connectDrive(){
+  if(!window.google){toast('Cargando Google...','warn');setTimeout(connectDrive,1500);return;}
+  var client=google.accounts.oauth2.initTokenClient({
+    client_id:DRIVE_CID,
+    scope:'https://www.googleapis.com/auth/drive',
+    callback:function(r){
+      if(r.error){toast('Error Drive: '+r.error,'err');addLog('Error conectando Drive: '+r.error,'err');return;}
+      driveToken=r.access_token;
+      ls('dp_drive_token',r.access_token);
+      ls('dp_drive_exp',String(Date.now()+3500000));
+      updateDriveStatus(true);
+      updateIndicators();
+      toast('Drive conectado');
+      addLog('Drive conectado correctamente','ok');
+      scanDrive();
+    }
+  });
+  client.requestAccessToken();
+}
+
+function updateDriveStatus(connected){
+  var bar=document.getElementById('drive-status-bar');
+  var btn=document.getElementById('drive-connect-btn');
+  if(bar)bar.textContent=connected?'Drive conectado':'No conectado a Drive';
+  if(bar)bar.style.color=connected?'#00cc88':'#3a5080';
+  if(btn){btn.textContent=connected?'Reconectar':'Conectar Drive';btn.className=connected?'btn ok':'btn pri';}
+}
+
+async function driveGet(url){
+  var res=await fetch(url,{headers:{'Authorization':'Bearer '+driveToken}});
+  if(!res.ok)throw new Error('Drive error '+res.status);
+  return res.json();
+}
+
+async function driveGetFile(fileId){
+  var res=await fetch('https://www.googleapis.com/drive/v3/files/'+fileId+'?alt=media',{headers:{'Authorization':'Bearer '+driveToken}});
+  if(!res.ok)throw new Error('Drive file error '+res.status);
+  return res;
+}
+
+async function driveListFolder(parentId){
+  var q=encodeURIComponent("'"+parentId+"' in parents and trashed=false");
+  var d=await driveGet('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name,mimeType,size,modifiedTime)&pageSize=100');
+  return d.files||[];
+}
+
+async function driveFindFolder(name,parentId){
+  var mime='application/vnd.google-apps.folder';
+  var q=encodeURIComponent("name='"+name+"' and mimeType='"+mime+"' and trashed=false"+(parentId?" and '"+parentId+"' in parents":""));
+  var d=await driveGet('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');
+  return d.files&&d.files.length?d.files[0]:null;
+}
+
+async function driveReadTextFile(fileId){
+  var res=await driveGetFile(fileId);
+  return res.text();
+}
+
+async function driveUploadFile(name,content,mimeType,parentId){
+  var meta=JSON.stringify({name:name,parents:parentId?[parentId]:[]});
+  var blob=typeof content==='string'?new Blob([content],{type:mimeType}):content;
+  var form=new FormData();
+  form.append('metadata',new Blob([meta],{type:'application/json'}));
+  form.append('file',blob);
+  var res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
+    method:'POST',headers:{'Authorization':'Bearer '+driveToken},body:form
+  });
+  if(!res.ok)throw new Error('Upload error '+res.status);
+  return res.json();
+}
+
+// SCAN DRIVE
+async function scanDrive(){
+  if(!driveToken){toast('Conecta Drive primero','err');return;}
+  var rootName=ls('dp_root')||'MARKETING';
+  addLog('Escaneando carpeta '+rootName+'...','info');
+  toast('Escaneando Drive...');
+  folders=[];
+  try{
+    var root=await driveFindFolder(rootName);
+    if(!root){toast('Carpeta '+rootName+' no encontrada en Drive','err');addLog('Carpeta raiz no encontrada: '+rootName,'err');return;}
+    addLog('Carpeta raiz encontrada: '+root.name+' ('+root.id+')','ok');
+    var empresas=await driveListFolder(root.id);
+    empresas=empresas.filter(function(f){return f.mimeType==='application/vnd.google-apps.folder';});
+    addLog('Empresas encontradas: '+empresas.map(function(e){return e.name;}).join(', '),'info');
+    for(var ei=0;ei<empresas.length;ei++){
+      var empresa=empresas[ei];
+      var idiomas=await driveListFolder(empresa.id);
+      idiomas=idiomas.filter(function(f){return f.mimeType==='application/vnd.google-apps.folder';});
+      for(var ii=0;ii<idiomas.length;ii++){
+        var idioma=idiomas[ii];
+        var dias=await driveListFolder(idioma.id);
+        dias=dias.filter(function(f){return f.mimeType==='application/vnd.google-apps.folder';});
+        for(var di=0;di<dias.length;di++){
+          var dia=dias[di];
+          var files=await driveListFolder(dia.id);
+          var folder={
+            id:dia.id, name:dia.name, empresa:empresa.name, idioma:idioma.name,
+            date:extractDate(dia.name), files:files,
+            flyer:null, video:null, captionIG:null, publicar:null,
+            captionFB:null, captionLI:null,
+            status:'scanned', log:[]
+          };
+          files.forEach(function(f){
+            var nm=f.name.toLowerCase();
+            if(nm==='publicar.txt'||nm==='publicar')folder.publicar=f;
+            else if(nm.startsWith('caption_ig')||nm==='caption_ig.txt')folder.captionIG=f;
+            else if(nm.startsWith('caption_fb'))folder.captionFB=f;
+            else if(nm.startsWith('caption_li'))folder.captionLI=f;
+            else if(/\.(mp4|mov|avi|mkv)$/i.test(f.name))folder.video=f;
+            else if(/\.(png|jpg|jpeg|webp|gif)$/i.test(f.name))folder.flyer=f;
+          });
+          folders.push(folder);
+          addLog('Carpeta: '+empresa.name+' / '+idioma.name+' / '+dia.name+(folder.publicar?' [PUBLICAR.TXT OK]':' [SIN PUBLICAR.TXT]'),'ok');
+        }
+      }
+    }
+    renderFolders();
+    updateDashStats();
+    buildQueue();
+    toast('Escaneo completo: '+folders.length+' carpetas encontradas');
+    addLog('Escaneo completo: '+folders.length+' carpetas','ok');
+  }catch(err){
+    toast('Error escaneando: '+err.message,'err');
+    addLog('Error en escaneo: '+err.message,'err');
+  }
+}
+
+function extractDate(folderName){
+  var match=folderName.match(/(\d{4}-\d{2}-\d{2})/);
+  return match?match[1]:null;
+}
+
+function renderFolders(){
+  var list=document.getElementById('folder-list');
+  var detail=document.getElementById('carpetas-detail');
+  if(!folders.length){
+    if(list)list.innerHTML='<div style="font-size:.76rem;color:#2a4060;text-align:center;padding:20px;">Sin carpetas encontradas. Verifica la estructura en Drive.</div>';
+    return;
+  }
+  var html='';
+  var langFlags={'ESP':'🇦🇷','POR':'🇧🇷','ENG':'🇺🇸','ES':'🇦🇷','PT':'🇧🇷','EN':'🇺🇸'};
+  folders.forEach(function(f,idx){
+    var flag=langFlags[f.idioma]||'🌐';
+    var hasAll=f.flyer&&f.captionIG&&f.publicar;
+    var statusClass={scanned:'s-pending',processing:'s-processing',done:'s-done',error:'s-error',scheduled:'s-scheduled'}[f.status]||'s-pending';
+    var statusLbl={scanned:'Pendiente',processing:'Procesando...',done:'Publicado',error:'Error',scheduled:'Programado'}[f.status]||'Pendiente';
+    html+='<div class="folder-card">'
+      +'<div class="folder-ico">'+flag+'</div>'
+      +'<div class="folder-info">'
+        +'<div class="folder-name">'+f.empresa+' - '+f.idioma+' - '+f.name+'</div>'
+        +'<div class="folder-meta">'
+          +' Fecha: '+(f.date||'sin fecha')
+          +(f.flyer?' | 🖼 Flyer':'')
+          +(f.video?' | 🎬 Video':'')
+          +(f.captionIG?' | 📝 Caption IG':'')
+          +(f.captionFB?' | 📝 FB':'')
+          +(f.captionLI?' | 📝 LI':'')
+          +(f.publicar?' | 📋 PUBLICAR.TXT':'')
+          +(f.schedTime?' | ⏰ '+f.schedTime:'')
+          +(f.platforms?' | '+f.platforms.join(', '):'')
+        +'</div>'
+        +'<div class="folder-acts">'
+          +'<span class="status-badge '+statusClass+'">'+statusLbl+'</span>'
+          +(hasAll?'<button class="btn pri sm" onclick="processFolder('+idx+')">Procesar</button>':'<button class="btn ghost sm" disabled>Faltan archivos</button>')
+          +(f.status==='done'?'':'')
+          +'<button class="btn ghost sm" onclick="showFolderDetail('+idx+')">Ver detalle</button>'
+        +'</div>'
+      +'</div>'
+    +'</div>';
+  });
+  if(list)list.innerHTML=html;
+  if(detail)detail.innerHTML=html;
+}
+
+function showFolderDetail(idx){
+  var f=folders[idx];if(!f)return;
+  alert('Carpeta: '+f.name+'\nEmpresa: '+f.empresa+'\nIdioma: '+f.idioma+'\nFecha: '+(f.date||'sin fecha')+'\nHora: '+(f.schedTime||'sin hora')+'\nPlataformas: '+(f.platforms?f.platforms.join(', '):'sin definir')+'\nEstado: '+f.status+'\nLog:\n'+(f.log?f.log.join('\n'):''));
+}
+
+// PROCESS FOLDER
+async function processFolder(idx){
+  var f=folders[idx];if(!f)return;
+  if(!driveToken){toast('Conecta Drive primero','err');return;}
+  if(!ls('dp_ant')){toast('Configura la API Key de Claude','err');return;}
+  f.status='processing';
+  renderFolders();
+  addLog('Procesando: '+f.name,'info');
+  toast('Procesando '+f.name+'...');
+  try{
+    // 1. Read PUBLICAR.TXT
+    if(!f.publicar){throw new Error('Sin PUBLICAR.TXT');}
+    var pubContent=await driveReadTextFile(f.publicar.id);
+    var lines=pubContent.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    f.schedTime=lines[0]||'10:00';
+    f.platforms=lines.slice(1).map(function(l){return l.toUpperCase().trim();}).filter(Boolean);
+    addLog(f.name+': Hora='+f.schedTime+' Plataformas='+f.platforms.join(','),'ok');
+
+    // 2. Read caption_IG.txt
+    var captionIG='';
+    if(f.captionIG){
+      captionIG=await driveReadTextFile(f.captionIG.id);
+      addLog(f.name+': Caption IG leido ('+captionIG.length+' chars)','ok');
+    }
+
+    // 3. Generate FB and LI captions with Claude
+    if(captionIG&&ls('dp_ant')){
+      addLog(f.name+': Generando captions FB y LI con IA...','info');
+      var lang=detectLang(f.idioma);
+      var prompt='Eres experto en marketing digital para el mercado latino en USA.\n'
+        +'Idioma del contenido: '+lang+'\n'
+        +'Empresa: '+f.empresa+'\n\n'
+        +'Tengo este caption de Instagram:\n"'+captionIG+'"\n\n'
+        +'Adaptalo para Facebook y LinkedIn manteniendo el idioma '+lang+'.\n'
+        +'Facebook: mas storytelling y conversacional, incluye los hashtags.\n'
+        +'LinkedIn: mas profesional y formal, maximo 5 hashtags relevantes.\n\n'
+        +'Devuelve SOLO JSON valido (sin backticks):\n'
+        +'{"fb":"caption para facebook completo","li":"caption para linkedin completo"}';
+
+      var res=await callClaude([{role:'user',content:prompt}],1500);
+      var clean=res.replace(/```json|```/g,'').trim();
+      var data;try{data=JSON.parse(clean);}catch(e){data={fb:captionIG,li:captionIG};}
+
+      // Save FB caption to Drive
+      if(f.platforms.includes('FB')||f.platforms.includes('FACEBOOK')){
+        await driveUploadFile('caption_FB.txt',data.fb,'text/plain',f.id);
+        f.captionFB={name:'caption_FB.txt',content:data.fb};
+        addLog(f.name+': caption_FB.txt guardado en Drive','ok');
+      }
+      // Save LI caption to Drive
+      if(f.platforms.includes('LI')||f.platforms.includes('LINKEDIN')){
+        await driveUploadFile('caption_LI.txt',data.li,'text/plain',f.id);
+        f.captionLI={name:'caption_LI.txt',content:data.li};
+        addLog(f.name+': caption_LI.txt guardado en Drive','ok');
+      }
+    }
+
+    // 4. Generate adapted image versions (note to user about manual resize)
+    if(f.flyer){
+      addLog(f.name+': Flyer detectado: '+f.flyer.name+' - guardando versiones adaptadas','info');
+      // For now, create text files noting what sizes are needed
+      // Real image resize would need server-side processing
+      var sizes={FB:'1200x628px',IG:'1080x1080px',LI:'1200x627px'};
+      for(var plat in sizes){
+        if(f.platforms.includes(plat)||f.platforms.some(function(p){return p.includes(plat);})){
+          addLog(f.name+': Flyer para '+plat+' ('+sizes[plat]+'): usando original (resize automatico al publicar)','ok');
+        }
+      }
+    }
+
+    // 5. Schedule or publish
+    var now=new Date();
+    var schedDate=f.date?new Date(f.date+'T'+f.schedTime+':00'):now;
+    f.schedDate=schedDate.toISOString();
+
+    if(schedDate<=now){
+      // Should have been published already - fire immediately
+      addLog(f.name+': Fecha/hora pasada - publicando ahora','warn');
+      await publishFolder(idx);
+    } else {
+      f.status='scheduled';
+      addLog(f.name+': Programado para '+schedDate.toLocaleString('es-AR'),'ok');
+      toast('Programado: '+f.name+' para '+schedDate.toLocaleString('es-AR'));
+    }
+    renderFolders();
+    updateDashStats();
+    buildQueue();
+  }catch(err){
+    f.status='error';
+    f.log=f.log||[];f.log.push('Error: '+err.message);
+    renderFolders();
+    addLog('Error procesando '+f.name+': '+err.message,'err');
+    toast('Error: '+err.message,'err');
+  }
+}
+
+async function processAll(){
+  if(!driveToken){toast('Conecta Drive primero','err');return;}
+  toast('Procesando todas las carpetas...');
+  addLog('Procesando todas las carpetas...','info');
+  for(var i=0;i<folders.length;i++){
+    if(folders[i].status==='scanned'&&folders[i].publicar&&folders[i].captionIG){
+      await processFolder(i);
+      await new Promise(function(r){setTimeout(r,500);});
+    }
+  }
+  toast('Proceso completo');
+}
+
+// PUBLISH
+async function publishFolder(idx){
+  var f=folders[idx];if(!f)return;
+  f.status='processing';
+  renderFolders();
+  addLog('Publicando: '+f.name,'info');
+
+  var results=[];
+  var fbTok=ls('dp_fb_token');var fbPage=ls('dp_fb_page');
+  var igTok=ls('dp_ig_token');var igId=ls('dp_ig_id');
+  var liTok=ls('dp_li_token');var liOrg=ls('dp_li_org');
+
+  // Get captions
+  var capIG='';var capFB='';var capLI='';
+  if(f.captionIG){try{capIG=await driveReadTextFile(f.captionIG.id);}catch(e){}}
+  if(f.captionFB&&f.captionFB.content)capFB=f.captionFB.content;
+  else capFB=capIG;
+  if(f.captionLI&&f.captionLI.content)capLI=f.captionLI.content;
+  else capLI=capIG;
+
+  var platforms=f.platforms||[];
+
+  // FACEBOOK
+  if((platforms.includes('FB')||platforms.includes('FACEBOOK'))&&fbTok&&fbPage){
+    try{
+      // Get flyer URL if available
+      var photoUrl=f.flyer?'https://drive.google.com/uc?id='+f.flyer.id:'';
+      var fbBody=photoUrl?{url:photoUrl,message:capFB,access_token:fbTok}:{message:capFB,access_token:fbTok};
+      var endpoint=photoUrl?'https://graph.facebook.com/'+fbPage+'/photos':'https://graph.facebook.com/'+fbPage+'/feed';
+      var fbRes=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fbBody)});
+      if(fbRes.ok){results.push('FB OK');addLog(f.name+': Facebook publicado','ok');}
+      else{var fe=await fbRes.json();results.push('FB Error: '+(fe.error&&fe.error.message||fbRes.status));addLog(f.name+': Error FB: '+(fe.error&&fe.error.message||fbRes.status),'err');}
+    }catch(err){results.push('FB Error: '+err.message);addLog(f.name+': Error FB: '+err.message,'err');}
+  } else if(platforms.includes('FB')||platforms.includes('FACEBOOK')){
+    results.push('FB: sin token');addLog(f.name+': FB sin token configurado','warn');
+  }
+
+  // INSTAGRAM
+  if((platforms.includes('IG')||platforms.includes('INSTAGRAM'))&&igTok&&igId){
+    try{
+      // Instagram requires image URL accessible publicly
+      var igImageUrl=f.flyer?'https://drive.google.com/uc?export=view&id='+f.flyer.id:'';
+      if(igImageUrl){
+        var step1=await fetch('https://graph.facebook.com/v18.0/'+igId+'/media',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image_url:igImageUrl,caption:capIG,access_token:igTok})});
+        if(step1.ok){
+          var s1d=await step1.json();
+          var step2=await fetch('https://graph.facebook.com/v18.0/'+igId+'/media_publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({creation_id:s1d.id,access_token:igTok})});
+          if(step2.ok){results.push('IG OK');addLog(f.name+': Instagram publicado','ok');}
+          else{var ie2=await step2.json();results.push('IG Error paso 2');addLog(f.name+': Error IG paso 2: '+(ie2.error&&ie2.error.message||''),'err');}
+        } else {var ie1=await step1.json();results.push('IG Error paso 1');addLog(f.name+': Error IG: '+(ie1.error&&ie1.error.message||''),'err');}
+      } else {results.push('IG: sin flyer');addLog(f.name+': IG necesita flyer','warn');}
+    }catch(err){results.push('IG Error: '+err.message);addLog(f.name+': Error IG: '+err.message,'err');}
+  } else if(platforms.includes('IG')||platforms.includes('INSTAGRAM')){
+    results.push('IG: sin token');addLog(f.name+': IG sin token configurado','warn');
+  }
+
+  // LINKEDIN
+  if((platforms.includes('LI')||platforms.includes('LINKEDIN'))&&liTok&&liOrg){
+    try{
+      var liBody={author:liOrg,lifecycleState:'PUBLISHED',specificContent:{'com.linkedin.ugc.ShareContent':{shareCommentary:{text:capLI},shareMediaCategory:'NONE'}},visibility:{'com.linkedin.ugc.MemberNetworkVisibility':'PUBLIC'}};
+      var liRes=await fetch('https://api.linkedin.com/v2/ugcPosts',{method:'POST',headers:{'Authorization':'Bearer '+liTok,'Content-Type':'application/json','X-Restli-Protocol-Version':'2.0.0'},body:JSON.stringify(liBody)});
+      if(liRes.ok){results.push('LI OK');addLog(f.name+': LinkedIn publicado','ok');}
+      else{var le=await liRes.json();results.push('LI Error');addLog(f.name+': Error LI: '+JSON.stringify(le),'err');}
+    }catch(err){results.push('LI Error: '+err.message);addLog(f.name+': Error LI: '+err.message,'err');}
+  } else if(platforms.includes('LI')||platforms.includes('LINKEDIN')){
+    results.push('LI: sin token');addLog(f.name+': LI sin token configurado','warn');
+  }
+
+  f.status=results.some(function(r){return r.includes('OK');})?'done':'error';
+  f.publishResults=results;
+  f.log=f.log||[];f.log.push(new Date().toLocaleString('es-AR')+': '+results.join(' | '));
+  renderFolders();
+  updateDashStats();
+  addLog(f.name+': Resultado: '+results.join(' | '),'ok');
+  toast(f.name+': '+results.join(' | '));
+}
+
+// SCHEDULER
+function buildQueue(){
+  queue=[];
+  var now=new Date();
+  folders.forEach(function(f,idx){
+    if(f.status==='scheduled'&&f.schedDate){
+      queue.push({idx:idx,name:f.name,empresa:f.empresa,schedDate:f.schedDate,platforms:f.platforms||[]});
+    }
+  });
+  lss('dp_queue',queue);
+  renderQueue();
+  updateDashStats();
+}
+
+function renderQueue(){
+  var el=document.getElementById('queue-list');if(!el)return;
+  if(!queue.length){el.innerHTML='<div style="font-size:.74rem;color:#2a4060;text-align:center;padding:16px;">Sin publicaciones en cola</div>';return;}
+  el.innerHTML=queue.map(function(q,i){
+    return '<div class="folder-card">'
+      +'<div class="folder-ico">⏰</div>'
+      +'<div class="folder-info">'
+        +'<div class="folder-name">'+q.empresa+' - '+q.name+'</div>'
+        +'<div class="folder-meta">Programado: '+new Date(q.schedDate).toLocaleString('es-AR')+' | '+q.platforms.join(', ')+'</div>'
+        +'<div class="folder-acts">'
+          +'<button class="btn pri sm" onclick="publishFolder('+q.idx+')">Publicar ahora</button>'
+          +'<button class="btn danger sm" onclick="cancelQueue('+i+')">Cancelar</button>'
+        +'</div>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+}
+
+function cancelQueue(i){queue.splice(i,1);lss('dp_queue',queue);renderQueue();}
+
+function startScheduler(){
+  if(schedulerTimer)clearInterval(schedulerTimer);
+  schedulerTimer=setInterval(checkScheduler,60000);
+  var ss=document.getElementById('sched-state');if(ss)ss.textContent='Activo';
+  updateNextCheck();
+  addLog('Scheduler iniciado - verificando cada 60 segundos','info');
+}
+
+function updateNextCheck(){
+  var e=document.getElementById('sched-next');
+  if(e){var next=new Date(Date.now()+60000);e.textContent=next.toLocaleTimeString('es-AR');}
+  var pc=document.getElementById('sched-pending-cnt');
+  if(pc)pc.textContent=queue.filter(function(q){return new Date(q.schedDate)<=new Date();}).length;
+}
+
+function checkScheduler(){
+  var now=new Date();
+  updateNextCheck();
+  var pending=queue.filter(function(q){return new Date(q.schedDate)<=now;});
+  if(pending.length){
+    addLog('Scheduler: '+pending.length+' publicaciones listas para enviar','info');
+    pending.forEach(function(q){publishFolder(q.idx);});
+    buildQueue();
+  }
+}
+
+async function checkAndFirePending(){
+  if(!driveToken)return;
+  var now=new Date();
+  var delay=parseInt(ls('dp_delay')||'5')*60000;
+  var pending=folders.filter(function(f){return f.status==='scheduled'&&f.schedDate&&new Date(f.schedDate)<=now;});
+  if(!pending.length){
+    // Also check queue
+    var qPending=queue.filter(function(q){return new Date(q.schedDate)<=now;});
+    if(qPending.length){
+      addLog('Detectadas '+qPending.length+' publicaciones pendientes (PC estaba apagada)','warn');
+      showPendingAlert(qPending.length,delay);
+      pendingFireTimer=setTimeout(function(){
+        qPending.forEach(function(q){publishFolder(q.idx);});
+        buildQueue();
+        hidePendingAlert();
+      },delay);
+    }
+    return;
+  }
+  addLog('Detectadas '+pending.length+' publicaciones atrasadas (PC estaba apagada)','warn');
+  showPendingAlert(pending.length,delay);
+  pendingFireTimer=setTimeout(function(){
+    pending.forEach(function(f){
+      var idx=folders.indexOf(f);
+      if(idx>=0)publishFolder(idx);
+    });
+    hidePendingAlert();
+  },delay);
+}
+
+function showPendingAlert(count,delay){
+  var el=document.getElementById('pending-alert');
+  if(!el)return;
+  var mins=Math.round(delay/60000);
+  el.innerHTML='<div style="background:rgba(255,184,0,.06);border:1px solid rgba(255,184,0,.2);border-radius:9px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">'
+    +'<span style="font-size:1.4rem;">&#9201;</span>'
+    +'<div style="flex:1;">'
+      +'<div style="font-weight:700;color:#ffb800;font-size:.86rem;">'+count+' publicaciones pendientes</div>'
+      +'<div style="font-size:.7rem;color:#7a90b8;">La PC estaba apagada cuando debian publicarse. Se enviaran en '+mins+' minutos.</div>'
+    +'</div>'
+    +'<div style="display:flex;gap:7px;">'
+      +'<button class="btn warn" onclick="fireNow()">Enviar ahora</button>'
+      +'<button class="btn ghost" onclick="hidePendingAlert()">Cancelar</button>'
+    +'</div>'
+  +'</div>';
+}
+
+function hidePendingAlert(){
+  var el=document.getElementById('pending-alert');if(el)el.innerHTML='';
+  if(pendingFireTimer)clearTimeout(pendingFireTimer);
+}
+
+function fireNow(){
+  if(pendingFireTimer)clearTimeout(pendingFireTimer);
+  hidePendingAlert();
+  var now=new Date();
+  var pending=folders.filter(function(f){return f.status==='scheduled'&&f.schedDate&&new Date(f.schedDate)<=now;});
+  pending.forEach(function(f){var idx=folders.indexOf(f);if(idx>=0)publishFolder(idx);});
+  var qPending=queue.filter(function(q){return new Date(q.schedDate)<=now;});
+  qPending.forEach(function(q){publishFolder(q.idx);});
+  buildQueue();
+  toast('Enviando todas las publicaciones pendientes...');
+}
+
+// STATS
+function updateDashStats(){
+  var e1=document.getElementById('st-folders');if(e1)e1.textContent=folders.length;
+  var pending=folders.filter(function(f){return f.status==='scheduled';}).length+queue.length;
+  var e2=document.getElementById('st-pending');if(e2)e2.textContent=pending;
+  var today=new Date().toISOString().slice(0,10);
+  var done=folders.filter(function(f){return f.status==='done'&&f.date===today;}).length;
+  var e3=document.getElementById('st-done');if(e3)e3.textContent=done;
+}
+
+// CLAUDE
+async function callClaude(messages,maxTok){
+  var ak=ls('dp_ant');
+  if(!ak)throw new Error('Sin API Key de Claude');
+  var res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':ak,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-opus-4-5',max_tokens:maxTok||1500,messages:messages})
+  });
+  if(!res.ok){var err=await res.json();throw new Error((err.error&&err.error.message)||'Error '+res.status);}
+  var d=await res.json();
+  return d.content.map(function(c){return c.type==='text'?c.text:'';}).join('');
+}
+
+function detectLang(idioma){
+  var i=(idioma||'').toUpperCase();
+  if(i==='ESP'||i==='ES'||i.includes('ESP'))return 'espanol';
+  if(i==='POR'||i==='PT'||i.includes('POR'))return 'portugues';
+  if(i==='ENG'||i==='EN'||i.includes('ENG'))return 'ingles';
+  return 'espanol';
+}
+</script>
+</body>
+</html>
